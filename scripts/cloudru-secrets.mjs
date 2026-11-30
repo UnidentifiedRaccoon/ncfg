@@ -1,6 +1,7 @@
 // Values returned by this module must remain in memory and must never be logged.
 const IAM_URL = "https://iam.api.cloud.ru/api/v1/auth/token";
 const PAYLOAD_ORIGIN = "https://secretmanager.api.cloud.ru";
+const DEFAULT_PROJECT_ID = "edb1a7fd-05b9-41c3-a5b9-a727b7cc977c";
 
 class SecretAccessError extends Error {
   constructor(code) {
@@ -106,10 +107,26 @@ export async function loadDevelopmentReadToken({ environment, platform, runCaptu
   if (inherited) return inherited;
   const credentials = await developmentCredentials({ environment, platform, runCapture });
   const payload = await readCloudruSecret({
-    projectId: environment.NCFG_CLOUDRU_PROJECT_ID?.trim() || "edb1a7fd-05b9-41c3-a5b9-a727b7cc977c",
+    projectId: environment.NCFG_CLOUDRU_PROJECT_ID?.trim() || DEFAULT_PROJECT_ID,
     path: environment.NCFG_CLOUDRU_DEV_SECRET?.trim() || "ncfg/development",
     version: Number(environment.NCFG_CLOUDRU_DEV_VERSION?.trim() || "1"),
     credentials,
   }, { fetchImpl });
   return developmentReadToken(payload);
+}
+
+export async function loadConsultantKey({ environment, platform, runCapture, fetchImpl = fetch }) {
+  const inherited = environment.CLOUDRU_FOUNDATION_API_KEY?.trim();
+  if (inherited) return inherited;
+  const credentials = await developmentCredentials({ environment, platform, runCapture });
+  const payload = await readCloudruSecret({
+    projectId: environment.NCFG_CLOUDRU_PROJECT_ID?.trim() || DEFAULT_PROJECT_ID,
+    path: "ncfg/website-consultant",
+    version: Number(environment.NCFG_CONSULTANT_SECRET_VERSION?.trim() || "1"),
+    credentials,
+  }, { fetchImpl });
+  if (Object.keys(payload).length !== 1 || !nonempty(payload.CLOUDRU_FOUNDATION_API_KEY)) {
+    throw new SecretAccessError("consultant secret must contain only CLOUDRU_FOUNDATION_API_KEY");
+  }
+  return payload.CLOUDRU_FOUNDATION_API_KEY.trim();
 }

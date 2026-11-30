@@ -6,9 +6,11 @@ import { MissionLedgerAlliance } from "@/widgets/MissionLedgerAlliance";
 import { News } from "@/widgets/News";
 import { Products } from "@/widgets/Products";
 import { Projects } from "@/widgets/Projects";
+import { RecommendationLettersRail } from "@/widgets/RecommendationLettersRail";
 import { Services } from "@/widgets/Services";
 
 import {
+  fetchCertificates,
   fetchHomePageData,
   fetchLatestNewsArticles,
   fetchRecommendations,
@@ -48,7 +50,7 @@ export async function HomePageContent() {
     fetchSiteSettings(),
   ]);
 
-  const [servicesData, latestNews, recommendations] = await Promise.all([
+  const [servicesData, latestNews, recommendations, certificates] = await Promise.all([
     withCmsFallback(() => fetchServicesData(), {
       label: "home services",
       fallback: EMPTY_SERVICES_DATA,
@@ -61,17 +63,14 @@ export async function HomePageContent() {
       label: "home recommendations",
       fallback: [],
     }),
+    withCmsFallback(() => fetchCertificates(), {
+      label: "home certificates",
+      fallback: [],
+    }),
   ]);
 
   const hero = homePage.hero;
   const clientsCarousel = homePage.partners?.clientsCarousel;
-  const awards = homePage.partners?.awards ?? [];
-
-  const mappedAwards = awards.map((award) => ({
-    id: award.id,
-    title: award.title,
-    year: award.year ?? null,
-  }));
 
   const mappedClientsCarousel = clientsCarousel
     ? {
@@ -155,9 +154,16 @@ export async function HomePageContent() {
           projects={homePage.projects}
         />
         <Partners
-          awards={mappedAwards}
           clientsCarousel={mappedClientsCarousel}
           testimonials={mappedTestimonials}
+          documents={certificates.length > 0 && (
+            <div className="space-y-4 pt-4 md:space-y-6 md:pt-6">
+              <h3 className="text-xl font-bold tracking-tight text-[#1E3A5F] md:text-2xl">
+                Благодарственные письма и дипломы
+              </h3>
+              <RecommendationLettersRail items={certificates} cardHeading="h4" />
+            </div>
+          )}
         />
         <LeadForm />
         <News
@@ -168,33 +174,7 @@ export async function HomePageContent() {
           archiveLabel={homePage.newsArchiveLink?.label ?? "На главную блога"}
         />
       </main>
-      <Footer
-        data={{
-          organization: {
-            fullName: siteSetting.organizationFullName,
-            shortName: siteSetting.organizationShortName,
-          },
-          contacts: {
-            phone: siteSetting.contactsPhone,
-            email: siteSetting.contactsEmail,
-          },
-          social: siteSetting.socialLinks.map((l) => ({ label: l.label, href: l.href })),
-          legalLinks: siteSetting.legalLinks.map((l) => ({ label: l.label, href: l.href })),
-          legalDocuments: {
-            title: siteSetting.legalDocumentsTitle ?? "Юридические документы",
-            items: siteSetting.legalDocuments.map((d) => ({
-              label: d.label,
-              href: d.href,
-              type: d.type,
-            })),
-          },
-          copyright: {
-            years: siteSetting.copyrightYears ?? "",
-            text: siteSetting.copyrightText ?? "",
-            notice: siteSetting.copyrightNotice ?? "",
-          },
-        }}
-      />
+      <Footer settings={siteSetting} />
     </>
   );
 }

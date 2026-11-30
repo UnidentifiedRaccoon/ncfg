@@ -3,7 +3,7 @@
 import { ContentTransition } from "@/shared/ui/ContentTransition";
 import { Reveal } from "@/shared/ui/Reveal";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import Link from "next/link";
 import {
   Send,
@@ -13,9 +13,11 @@ import {
   ListChecks,
   Sparkles,
   Clock3,
+  ChevronDown,
 } from "lucide-react";
 import { Section } from "@/shared/ui/Section";
 import { Button } from "@/shared/ui/Button";
+import { companyListLabel, companyNames } from "@/shared/lib/company-list";
 import { cn } from "@/shared/lib/cn";
 import { captureCurrentPageUrl } from "@/shared/lib/source-page";
 import {
@@ -28,11 +30,16 @@ import {
 
 interface LeadFormProps {
   audience?: "general" | "corporate";
+  compact?: boolean;
+  pageTitle?: string;
+  contactEmail?: string;
+  description?: string;
   program?: InquiryProgram;
   programs?: readonly InquiryProgram[];
 }
 
 const NO_PROGRAMS: readonly InquiryProgram[] = [];
+const subscribeToHydration = () => () => {};
 
 interface FormData {
   name: string;
@@ -43,14 +50,6 @@ interface FormData {
 }
 
 type FormStatus = "idle" | "loading" | "success" | "error";
-
-const TRUST_CHIPS = [
-  "Лемана ПРО",
-  "Газпромнефть",
-  "Сбер",
-  "ВТБ Мои Инвестиции",
-  "Марс",
-] as const;
 
 const fieldLabelClass = "block text-sm font-medium text-[#1E3A5F]";
 
@@ -82,13 +81,47 @@ function FieldLabel({
   );
 }
 
+function CompanyList() {
+  return (
+    <div className="mt-8 flex flex-wrap items-center gap-2 text-xs text-[#475569]">
+      <ShieldCheck className="h-4 w-4 text-[#3B82F6]" aria-hidden="true" />
+      <span className="font-semibold text-[#1E3A5F]">{companyListLabel}:</span>
+      {companyNames.map((chip) => (
+        <span
+          key={chip}
+          className="rounded-full border border-[#E2E8F0] bg-white/70 px-2.5 py-1"
+        >
+          {chip}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function OptionalFields({ collapsible, children }: { collapsible: boolean; children: React.ReactNode }) {
+  if (!collapsible) return <>{children}</>;
+
+  return (
+    <details className="group">
+      <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-sm text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
+        Добавить детали
+        <ChevronDown size={16} aria-hidden="true" className="group-open:rotate-180" />
+      </summary>
+      <div className="space-y-5 pt-2">{children}</div>
+    </details>
+  );
+}
+
 function LeadFormCard({
   children,
   className,
+  plain = false,
 }: {
   children: React.ReactNode;
   className?: string;
+  plain?: boolean;
 }) {
+  if (plain) return <div className={className}>{children}</div>;
   return (
     <div
       className={cn(
@@ -107,7 +140,17 @@ function LeadFormCard({
   );
 }
 
-export function LeadForm({ audience = "general", program, programs = NO_PROGRAMS }: LeadFormProps) {
+export function LeadForm({
+  audience = "general",
+  description,
+  pageTitle,
+  contactEmail,
+  compact = false,
+  program,
+  programs = NO_PROGRAMS,
+}: LeadFormProps) {
+  // Server-rendered controls must not submit a native GET before React attaches the handler.
+  const hydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false);
   const [formData, setFormData] = useState<FormData>({
     name: "",
     email: "",
@@ -265,6 +308,17 @@ export function LeadForm({ audience = "general", program, programs = NO_PROGRAMS
   };
 
   if (status === "success") {
+    if (pageTitle) {
+      return (
+        <Section id="lead-form" background="gray" className="py-12 md:py-20">
+          <ContentTransition enter focusOnChange stateKey="success">
+            <h1 className="text-4xl font-bold tracking-tight text-primary md:text-5xl">Заявка отправлена</h1>
+            <p className="mt-4 max-w-md text-lg leading-relaxed text-muted">Спасибо за обращение. Мы свяжемся с вами, чтобы обсудить ваш вопрос.</p>
+            <Link href="/" className="mt-6 inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">На главную</Link>
+          </ContentTransition>
+        </Section>
+      );
+    }
     return (
       <Reveal viewport="inset">
         <Section
@@ -295,18 +349,7 @@ export function LeadForm({ audience = "general", program, programs = NO_PROGRAMS
                 детали.
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-2 text-xs text-[#475569]">
-                <ShieldCheck className="h-4 w-4 text-[#3B82F6]" aria-hidden="true" />
-                <span className="font-semibold text-[#1E3A5F]">Нам доверяют:</span>
-                {TRUST_CHIPS.map((chip) => (
-                  <span
-                    key={chip}
-                    className="rounded-full border border-[#E2E8F0] bg-white/70 px-2.5 py-1"
-                  >
-                    {chip}
-                  </span>
-                ))}
-              </div>
+              <CompanyList />
             </div>
 
             <LeadFormCard>
@@ -343,23 +386,44 @@ export function LeadForm({ audience = "general", program, programs = NO_PROGRAMS
     );
   }
 
-  return (
-    <Reveal viewport="inset">
+  const messageInput = (
+    <div>
+      <FieldLabel htmlFor="message">{pageTitle ? "Ваш вопрос (необязательно)" : "Сообщение"}</FieldLabel>
+      <textarea
+        id="message"
+        name="message"
+        rows={pageTitle ? 3 : 4}
+        value={formData.message}
+        onChange={handleChange}
+        className={cn(inputBaseClass, "resize-none")}
+        placeholder="Расскажите о вашем запросе..."
+      />
+    </div>
+  );
+
+  const section = (
       <Section
         id="lead-form"
         background="gray"
-        className="relative overflow-clip"
+        className={pageTitle ? "py-7 sm:py-11 lg:pb-20 lg:pt-16" : "relative overflow-clip"}
+        containerClassName={pageTitle ? "max-w-2xl lg:max-w-[1200px]" : undefined}
       >
-        {/* Background atmosphere (subtle) */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        {!pageTitle && <div aria-hidden="true" className="pointer-events-none absolute inset-0">
           <div className="absolute inset-0 opacity-[0.07] bg-[linear-gradient(to_right,rgba(30,58,95,0.20)_1px,transparent_1px),linear-gradient(to_bottom,rgba(30,58,95,0.20)_1px,transparent_1px)] bg-[size:56px_56px]" />
           <div className="absolute -top-44 -left-44 h-[520px] w-[520px] rounded-full bg-[#3B82F6]/14 blur-3xl" />
           <div className="absolute -bottom-56 left-1/3 h-[640px] w-[640px] rounded-full bg-[#58A8E0]/12 blur-3xl" />
           <div className="absolute -top-52 -right-52 h-[560px] w-[560px] rounded-full bg-[#1E3A5F]/10 blur-3xl" />
-        </div>
+        </div>}
 
-        <div className="relative z-10 grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
-          <div className="max-w-xl">
+        <div className={cn("relative grid lg:items-start", pageTitle
+          ? "gap-y-7 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-20 lg:gap-y-10"
+          : "z-10 gap-10 lg:grid-cols-[0.95fr_1.05fr]")}>
+          {pageTitle ? (
+            <header>
+              <h1 className="max-w-[17ch] text-balance text-[clamp(2.125rem,4.1vw,3.625rem)] leading-[1.05] font-bold tracking-[-0.035em] text-primary">{pageTitle}</h1>
+              <p className="mt-4 max-w-sm text-base leading-relaxed text-muted lg:mt-6 lg:text-lg">{description}</p>
+            </header>
+          ) : <div className="max-w-xl">
             <div className="flex flex-wrap items-center gap-2">
               <div className={leadBadgeClass}>
                 <span
@@ -381,25 +445,34 @@ export function LeadForm({ audience = "general", program, programs = NO_PROGRAMS
               {corporate ? "Обсудим программу для вашей компании" : "Оставить заявку"}
             </h2>
             <p className="mt-4 text-lg md:text-xl text-[#475569] leading-relaxed">
-              {corporate
-                ? "Оставьте имя и email. Мы уточним задачу команды и поможем выбрать подходящий формат. Если программа ещё не выбрана, начнём с вашей задачи."
-                : "Заполните форму, и мы свяжемся с вами, чтобы уточнить задачу и предложить подходящий формат сотрудничества."}
+              {description ?? (corporate
+                ? "Оставьте имя и email. Мы уточним задачу команды и поможем выбрать подходящий формат."
+                : "Заполните форму, и мы свяжемся с вами, чтобы уточнить задачу и предложить подходящий формат сотрудничества.")}
+              {corporate && !selectedProgram && " Если программа ещё не выбрана, начнём с вашей задачи."}
             </p>
-          </div>
+            {compact && <CompanyList />}
+          </div>}
 
-          <LeadFormCard className="lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-28">
+          <LeadFormCard plain={Boolean(pageTitle)} className={pageTitle
+            ? "min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2"
+            : !compact ? "lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-28" : undefined}>
             <ContentTransition stateKey={status} immediate={status === "error"}><form ref={observeForm} onSubmit={handleSubmit} onFocus={handleFormFieldFocus} className="space-y-5" noValidate aria-busy={status === "loading"}>
-              <fieldset disabled={status === "loading"} className="min-w-0 space-y-5">
-              <div data-inquiry-view className="flex items-start justify-between gap-4">
+              <noscript><p>Для отправки заявки через форму включите JavaScript.</p></noscript>
+              <fieldset disabled={!hydrated || status === "loading"} className="min-w-0 space-y-5">
+              {!pageTitle && <div data-inquiry-view className="flex items-start justify-between gap-4">
                 <div>
                   <div className="text-lg font-semibold text-[#1E3A5F]">
                     Контактные данные
                   </div>
-                  <div className="mt-1 text-sm text-[#475569]">
-                    Обязательны только имя, email и согласие на обработку данных.
-                  </div>
+                  {compact && program ? (
+                    <p className="mt-1 text-sm leading-relaxed text-[#475569]">{program.title}</p>
+                  ) : (
+                    <p className="mt-1 text-sm text-[#475569]">
+                      Обязательны только имя, email и согласие на обработку данных.
+                    </p>
+                  )}
                 </div>
-              </div>
+              </div>}
 
               {programs.length > 0 && (
                 <div>
@@ -425,7 +498,7 @@ export function LeadForm({ audience = "general", program, programs = NO_PROGRAMS
                   </p>
                 </div>
               )}
-              {program && (
+              {program && !compact && (
                 <p className="text-sm leading-relaxed text-[#475569]">
                   Программа в запросе: <strong className="font-semibold text-[#1E3A5F]">{program.title}</strong>
                 </p>
@@ -445,7 +518,7 @@ export function LeadForm({ audience = "general", program, programs = NO_PROGRAMS
                 </div>
               )}
 
-              <div className="grid sm:grid-cols-2 gap-4">
+              <div data-inquiry-view={pageTitle ? true : undefined} className="grid sm:grid-cols-2 gap-4">
                 <div>
                   <FieldLabel htmlFor="name" required>
                     Имя
@@ -483,51 +556,45 @@ export function LeadForm({ audience = "general", program, programs = NO_PROGRAMS
                 </div>
               </div>
 
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <FieldLabel htmlFor="phone">Телефон</FieldLabel>
-                  <input
-                    type="tel"
-                    id="phone"
-                    name="phone"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    value={formData.phone}
-                    onChange={handleChange}
-                    className={inputBaseClass}
-                    placeholder="+7 (999) 123-45-67"
-                  />
+              {pageTitle && messageInput}
+              <OptionalFields collapsible={compact}>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <FieldLabel htmlFor="phone">Телефон</FieldLabel>
+                    <input
+                      type="tel"
+                      id="phone"
+                      name="phone"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      value={formData.phone}
+                      onChange={handleChange}
+                      className={inputBaseClass}
+                      placeholder="+7 (999) 123-45-67"
+                    />
+                  </div>
+
+                  <div>
+                    <FieldLabel htmlFor="company">Компания</FieldLabel>
+                    <input
+                      type="text"
+                      id="company"
+                      name="company"
+                      autoComplete="organization"
+                      value={formData.company}
+                      onChange={handleChange}
+                      className={inputBaseClass}
+                      placeholder="ООО «Компания»"
+                    />
+                  </div>
                 </div>
 
-                <div>
-                  <FieldLabel htmlFor="company">Компания</FieldLabel>
-                  <input
-                    type="text"
-                    id="company"
-                    name="company"
-                    autoComplete="organization"
-                    value={formData.company}
-                    onChange={handleChange}
-                    className={inputBaseClass}
-                    placeholder="ООО «Компания»"
-                  />
-                </div>
-              </div>
+                {!pageTitle && messageInput}
+              </OptionalFields>
 
-              <div>
-                <FieldLabel htmlFor="message">Сообщение</FieldLabel>
-                <textarea
-                  id="message"
-                  name="message"
-                  rows={4}
-                  value={formData.message}
-                  onChange={handleChange}
-                  className={cn(inputBaseClass, "resize-none")}
-                  placeholder="Расскажите о вашем запросе..."
-                />
-              </div>
-
-              <div className="flex items-start gap-3 rounded-xl border border-[#E2E8F0]/80 bg-[#F8FAFC] p-4">
+              <div className={cn("flex items-start gap-3", pageTitle
+                ? "border-t border-border pt-5"
+                : "rounded-xl border border-[#E2E8F0]/80 bg-[#F8FAFC] p-4")}>
                 <input
                   id={consentId}
                   type="checkbox"
@@ -547,7 +614,7 @@ export function LeadForm({ audience = "general", program, programs = NO_PROGRAMS
                   Согласен(на) на обработку персональных данных и принимаю{" "}
                   <Link
                     href="/politika-konfidencialnosti"
-                    className="font-semibold text-[#3B82F6] hover:underline"
+                    className={pageTitle ? "font-medium text-primary underline underline-offset-2" : "font-semibold text-[#3B82F6] hover:underline"}
                   >
                     политику конфиденциальности
                   </Link>
@@ -558,7 +625,7 @@ export function LeadForm({ audience = "general", program, programs = NO_PROGRAMS
               <div className="pt-1">
                 <Button
                   type="submit"
-                  className="w-full sm:w-auto"
+                  className={cn("w-full sm:w-auto", pageTitle && "bg-primary hover:bg-[#284d79] active:bg-primary")}
                   disabled={status === "loading"}
                 >
                   {status === "loading" ? (
@@ -572,68 +639,68 @@ export function LeadForm({ audience = "general", program, programs = NO_PROGRAMS
                 </Button>
               </div>
 
-              <p className="text-xs text-[#475569] leading-relaxed">
+              {!pageTitle && <p className="text-xs text-[#475569] leading-relaxed">
                 Мы используем ваши данные только для связи по обращению. Без рассылок и передачи
                 третьим лицам.
-              </p>
+              </p>}
               </fieldset>
             </form></ContentTransition>
           </LeadFormCard>
 
-          <div className="max-w-xl lg:col-start-1 lg:row-start-2">
-            <div className="grid gap-3">
-              <div className="flex items-start gap-3 rounded-xl border border-[#E2E8F0]/70 bg-white/60 p-4">
-                <div className="mt-0.5 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#3B82F6]/10 text-[#3B82F6]">
-                  <ListChecks className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <div>
-                  <div className="font-semibold text-[#1E3A5F]">Уточним задачу</div>
-                  <div className="mt-1 text-sm text-[#475569] leading-relaxed">
-                    Поймём аудиторию, формат и сроки. Без лишних созвонов.
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 rounded-xl border border-[#E2E8F0]/70 bg-white/60 p-4">
-                <div className="mt-0.5 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#58A8E0]/18 text-[#1E3A5F]">
-                  <Sparkles className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <div>
-                  <div className="font-semibold text-[#1E3A5F]">Предложим формат</div>
-                  <div className="mt-1 text-sm text-[#475569] leading-relaxed">
-                    Подберём программу, материалы или проект под ваш контекст.
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 rounded-xl border border-[#E2E8F0]/70 bg-white/60 p-4">
-                <div className="mt-0.5 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#1E3A5F]/10 text-[#1E3A5F]">
-                  <Clock3 className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <div>
-                  <div className="font-semibold text-[#1E3A5F]">Ответим быстро</div>
-                  <div className="mt-1 text-sm text-[#475569] leading-relaxed">
-                    Обычно в течение 1 рабочего дня. Можно начать с письма.
-                  </div>
-                </div>
-              </div>
+          {pageTitle && contactEmail && (
+            <div className="border-t border-border pt-5 lg:col-start-1 lg:row-start-2 lg:w-fit lg:pr-6">
+              <p className="text-sm text-muted">Можно написать напрямую</p>
+              <a href={`mailto:${contactEmail}`} className="inline-flex min-h-11 items-center text-lg font-semibold text-primary underline decoration-secondary/50 underline-offset-4 hover:decoration-current">
+                {contactEmail}
+              </a>
             </div>
+          )}
 
-            <div className="mt-8 flex flex-wrap items-center gap-2 text-xs text-[#475569]">
-              <ShieldCheck className="h-4 w-4 text-[#3B82F6]" aria-hidden="true" />
-              <span className="font-semibold text-[#1E3A5F]">Нам доверяют:</span>
-              {TRUST_CHIPS.map((chip) => (
-                <span
-                  key={chip}
-                  className="rounded-full border border-[#E2E8F0] bg-white/70 px-2.5 py-1"
-                >
-                  {chip}
-                </span>
-              ))}
+          {!compact && (
+            <div className="max-w-xl lg:col-start-1 lg:row-start-2">
+              <div className="grid gap-3">
+                <div className="flex items-start gap-3 rounded-xl border border-[#E2E8F0]/70 bg-white/60 p-4">
+                  <div className="mt-0.5 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#3B82F6]/10 text-[#3B82F6]">
+                    <ListChecks className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <div className="font-semibold text-[#1E3A5F]">Уточним задачу</div>
+                    <div className="mt-1 text-sm text-[#475569] leading-relaxed">
+                      Поймём аудиторию, формат и сроки. Без лишних созвонов.
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3 rounded-xl border border-[#E2E8F0]/70 bg-white/60 p-4">
+                  <div className="mt-0.5 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#58A8E0]/18 text-[#1E3A5F]">
+                    <Sparkles className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <div className="font-semibold text-[#1E3A5F]">Предложим формат</div>
+                    <div className="mt-1 text-sm text-[#475569] leading-relaxed">
+                      Подберём программу, материалы или проект под ваш контекст.
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3 rounded-xl border border-[#E2E8F0]/70 bg-white/60 p-4">
+                  <div className="mt-0.5 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#1E3A5F]/10 text-[#1E3A5F]">
+                    <Clock3 className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <div className="font-semibold text-[#1E3A5F]">Ответим быстро</div>
+                    <div className="mt-1 text-sm text-[#475569] leading-relaxed">
+                      Обычно в течение 1 рабочего дня. Можно начать с письма.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <CompanyList />
             </div>
-          </div>
+          )}
         </div>
       </Section>
-    </Reveal>
   );
+  return pageTitle ? section : <Reveal viewport="inset">{section}</Reveal>;
 }

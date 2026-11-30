@@ -1,0 +1,21 @@
+{
+  "kind": "collectionType",
+  "collectionName": "consultant_turns",
+  "info": { "singularName": "consultant-turn", "pluralName": "consultant-turns", "displayName": "Реплика консультанта" },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": { "content-manager": { "visible": false }, "content-type-builder": { "visible": false } },
+  "attributes": {
+    "conversationId": { "type": "string", "required": true },
+    "turnId": { "type": "string", "required": true, "unique": true },
+    "startedAt": { "type": "datetime", "required": true },
+    "durationMs": { "type": "integer", "required": true, "min": 0 },
+    "pagePath": { "type": "text", "required": true },
+    "inputMode": { "type": "enumeration", "enum": ["typed", "suggestion", "unknown"], "required": true },
+    "position": { "type": "integer", "min": 1, "max": 3 },
+    "surface": { "type": "enumeration", "enum": ["preview", "panel"] },
+    "question": { "type": "text", "required": true },
+    "outcome": { "type": "enumeration", "enum": ["answer", "clarify", "missing", "unavailable", "cancelled"], "required": true },
+    "reply": { "type": "json" },
+    "formLinks": { "type": "json", "required": true }
+  }
+}

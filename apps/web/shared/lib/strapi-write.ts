@@ -53,15 +53,18 @@ function extractErrorMessage(payload: unknown, fallback: string) {
 
 export async function postStrapiWriteJSON<TResponse>(
   endpoint: string,
-  payload: unknown
+  payload: unknown,
+  options: { signal?: AbortSignal; serviceToken?: string; redirect?: RequestRedirect } = {}
 ): Promise<TResponse> {
   assertStrapiWriteAllowed(getStrapiSourceOrThrow());
-  const { url: baseUrlRaw, token, urlEnv } = getResolvedStrapiWriteConfigOrThrow();
+  const { url: baseUrlRaw, token, urlEnv } = getResolvedStrapiWriteConfigOrThrow(options.serviceToken);
   const baseUrl = normalizeBaseUrl(baseUrlRaw, urlEnv);
   const url = `${baseUrl}/api${normalizeEndpoint(endpoint)}`;
 
   const response = await fetch(url, {
     method: "POST",
+    signal: options.signal,
+    redirect: options.redirect,
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,

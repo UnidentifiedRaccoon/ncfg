@@ -31,10 +31,11 @@ const NAV_ITEMS = [
   { label: "Блог", href: "/blog" },
 ] as const;
 
-type DockTone = "hero" | "surface";
+export type DockTone = "hero" | "surface";
 
 interface HeaderClientProps {
   companyNavigation: readonly CompanyNavigationCategory[];
+  tone?: DockTone;
 }
 
 interface MenuState {
@@ -374,8 +375,10 @@ function CompactNavLink({
   );
 }
 
-export function HeaderClient({ companyNavigation }: HeaderClientProps) {
+export function HeaderClient({ companyNavigation, tone }: HeaderClientProps) {
   const pathname = usePathname();
+  const isConsultationPage = pathname === "/consultation";
+  const fixedTone = tone ?? (isConsultationPage ? "surface" : undefined);
   const [mobileMenu, setMobileMenu] = useState<MenuState>({
     open: false,
     openedOnPath: null,
@@ -553,8 +556,9 @@ export function HeaderClient({ companyNavigation }: HeaderClientProps) {
 
   const dockTone = useSyncExternalStore(
     subscribeDockTone,
-    () => computeDockTone(pathname),
+    () => fixedTone ?? computeDockTone(pathname),
     () => {
+      if (fixedTone) return fixedTone;
       if (
         pathname?.startsWith("/blog") ||
         pathname === "/companies/financial-games" ||
@@ -587,7 +591,10 @@ export function HeaderClient({ companyNavigation }: HeaderClientProps) {
 
   return (
     <header ref={headerRef}
-      className="sticky top-0 z-50 isolate bg-transparent transition-colors duration-300"
+      className={cn(
+        "sticky top-0 z-50 isolate transition-colors duration-300",
+        isConsultationPage ? "bg-[var(--color-gray-50)]" : "bg-transparent"
+      )}
       onFocus={cancelCompanyClose}
       onBlur={handleHeaderFocusLeave}
     >
@@ -661,7 +668,7 @@ export function HeaderClient({ companyNavigation }: HeaderClientProps) {
             />
 
             <div className="relative z-10 ml-auto flex items-center gap-2">
-              <Button
+              {!isConsultationPage && <Button
                 href={ctaHref}
                 onClick={() => {
                   closeAllMenus();
@@ -675,7 +682,7 @@ export function HeaderClient({ companyNavigation }: HeaderClientProps) {
                 )}
               >
                 Оставить заявку
-              </Button>
+              </Button>}
 
               <button
                 ref={mobileMenuButtonRef}
@@ -851,7 +858,7 @@ export function HeaderClient({ companyNavigation }: HeaderClientProps) {
                 ) : null}
                 </AnimatePresence>
 
-                <div className="order-6 mt-1 px-2 sm:hidden md:col-span-2">
+                {!isConsultationPage && <div className="order-6 mt-1 px-2 sm:hidden md:col-span-2">
                   <Button
                     href={ctaHref}
                     className="h-11 w-full rounded-full text-base"
@@ -862,7 +869,7 @@ export function HeaderClient({ companyNavigation }: HeaderClientProps) {
                   >
                     Оставить заявку
                   </Button>
-                </div>
+                </div>}
               </div>
             </div>
           </Container>

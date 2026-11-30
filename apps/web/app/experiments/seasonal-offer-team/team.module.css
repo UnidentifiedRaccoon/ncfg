@@ -1,0 +1,8 @@
+.lab { min-height: 100svh; }
+
+.lab, .section {
+  background: #fcfbf8;
+  color: var(--color-primary);
+}
+
+.section { scroll-margin-top: 5rem; }

@@ -1,6 +1,7 @@
 // DO NOT DELETE — hero variant for future A/B testing (see /hero-preview)
 import { ArrowRight, ShieldCheck } from "lucide-react";
 
+import { companyListLabel, companyNames } from "@/shared/lib/company-list";
 import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/Button";
 import { HighlightedHeadline } from "@/shared/ui/HighlightedHeadline";
@@ -12,19 +13,12 @@ interface HeroCenteredSpotlightProps {
   primaryAction: { label: string; href: string };
   secondaryAction?: { label: string; href: string };
   eyebrow?: string;
-  trustChips?: string[];
+  trustChips?: readonly string[];
   noSentinel?: boolean;
   className?: string;
 }
 
 const DEFAULT_EYEBROW = "С 2005 года. Проекты по всей России";
-const DEFAULT_TRUST_CHIPS = [
-  "Лемана ПРО",
-  "Газпромнефть",
-  "Сбер",
-  "ВТБ Мои Инвестиции",
-  "Марс",
-];
 
 export function HeroCenteredSpotlight({
   headline,
@@ -33,7 +27,7 @@ export function HeroCenteredSpotlight({
   primaryAction,
   secondaryAction,
   eyebrow = DEFAULT_EYEBROW,
-  trustChips = DEFAULT_TRUST_CHIPS,
+  trustChips = companyNames,
   noSentinel,
   className,
 }: HeroCenteredSpotlightProps) {
@@ -107,7 +101,7 @@ export function HeroCenteredSpotlight({
               className="h-4 w-4 text-[#58A8E0]"
               aria-hidden="true"
             />
-            <span className="font-medium text-white/60">Нам доверяют:</span>
+            <span className="font-medium text-white/60">{companyListLabel}:</span>
             {trustChips.slice(0, 5).map((chip) => (
               <span
                 key={chip}

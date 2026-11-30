@@ -259,7 +259,7 @@ function mapCta(cta) {
 }
 
 async function main() {
-  const app = await createStrapi().load();
+  const app = await createStrapi({ distDir: './dist' }).load();
 
   try {
     const localFiles = await app.db.connection('files').select('id', 'hash', 'name');

@@ -93,6 +93,7 @@ COPY --from=builder --chown=strapi:strapi /app/config ./config
 COPY --from=builder --chown=strapi:strapi /app/scripts ./scripts
 COPY --from=builder --chown=strapi:strapi /app/src ./src
 COPY --from=builder --chown=strapi:strapi /app/public ./public
+COPY --chown=strapi:strapi apps/web/shared/data/consultant-suggestions.json ./data/consultant-suggestions.json
 COPY --from=builder --chown=strapi:strapi /app/favicon.png ./favicon.png
 
 # Create uploads directory (will be overridden by S3 in production)

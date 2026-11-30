@@ -37,34 +37,6 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-function buildFooterData(siteSetting: Awaited<ReturnType<typeof fetchSiteSettings>>) {
-  return {
-    organization: {
-      fullName: siteSetting.organizationFullName,
-      shortName: siteSetting.organizationShortName,
-    },
-    contacts: {
-      phone: siteSetting.contactsPhone,
-      email: siteSetting.contactsEmail,
-    },
-    social: siteSetting.socialLinks.map((link) => ({ label: link.label, href: link.href })),
-    legalLinks: siteSetting.legalLinks.map((link) => ({ label: link.label, href: link.href })),
-    legalDocuments: {
-      title: siteSetting.legalDocumentsTitle ?? "Юридические документы",
-      items: siteSetting.legalDocuments.map((document) => ({
-        label: document.label,
-        href: document.href,
-        type: document.type,
-      })),
-    },
-    copyright: {
-      years: siteSetting.copyrightYears ?? "",
-      text: siteSetting.copyrightText ?? "",
-      notice: siteSetting.copyrightNotice ?? "",
-    },
-  };
-}
-
 export default async function HrDiagnosticPage() {
   const [siteSetting, test] = await Promise.all([
     fetchSiteSettings(),
@@ -77,7 +49,7 @@ export default async function HrDiagnosticPage() {
       <main aria-label={test.title}>
         <HrDiagnosticSurvey test={test} />
       </main>
-      <Footer data={buildFooterData(siteSetting)} />
+      <Footer settings={siteSetting} />
     </>
   );
 }

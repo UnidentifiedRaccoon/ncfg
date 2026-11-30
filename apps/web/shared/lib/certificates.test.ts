@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  getCertificates,
   transformToCertificateData,
   type CertificateData,
 } from "../api/certificates";
@@ -50,13 +51,59 @@ function transform(file: StrapiMedia, overrides?: Partial<StrapiCertificate>): C
   return transformToCertificateData(createCertificate(file, overrides));
 }
 
-test("transformToCertificateData marks plain PDFs for embedded preview", () => {
+test("getCertificates sorts all pages by newest issue year before applying a limit", async (t) => {
+  const env = {
+    STRAPI_SOURCE: "local",
+    STRAPI_LOCAL_URL: "https://cms.example.test",
+    STRAPI_LOCAL_API_TOKEN: "test-fixture-only",
+  };
+  const previous = Object.keys(env).map((key) => [key, process.env[key]] as const);
+  Object.assign(process.env, env);
+  t.after(() => {
+    for (const [key, value] of previous) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+
+  const file = createMedia();
+  const firstPage = [
+    createCertificate(file, { id: 1, year: null, order: 10 }),
+    createCertificate(file, { id: 2, year: 2019, order: 20 }),
+    createCertificate(file, { id: 3, year: 2022, order: 30 }),
+  ];
+  const secondPage = [
+    createCertificate(file, { id: 4, year: 2023, order: 40 }),
+    createCertificate(file, { id: 5, year: 2022, order: 50 }),
+    createCertificate(file, { id: 6, year: null, order: 60 }),
+  ];
+  t.mock.method(globalThis, "fetch", async (url: string) => {
+    const page = new URL(url).searchParams.get("pagination[page]");
+    return Response.json({
+      data: page === "2" ? secondPage : firstPage,
+      meta: { pagination: { pageCount: 2 } },
+    });
+  });
+
+  assert.deepEqual((await getCertificates()).map(({ id }) => id), [4, 3, 5, 2, 1, 6]);
+  assert.deepEqual((await getCertificates(2)).map(({ id }) => id), [4, 3]);
+});
+
+test("transformToCertificateData falls back for PDFs without a thumbnail", () => {
   const certificate = transform(createMedia());
 
   assert.equal(certificate.fileMime, "application/pdf");
   assert.equal(certificate.previewImageUrl, null);
-  assert.equal(certificate.previewKind, "pdf");
   assert.equal(certificate.fileType, "PDF");
+});
+
+test("transformToCertificateData uses a bundled thumbnail for a matching PDF", () => {
+  const stem = "sber_marathon_financial_literacy_520cb3b9ef";
+  const fileUrl = `https://storage.yandexcloud.net/ncfg-test/${stem}.pdf?version=1`;
+  const certificate = transform(createMedia({ url: fileUrl }));
+
+  assert.equal(certificate.fileUrl, fileUrl);
+  assert.equal(certificate.previewImageUrl, `/certificate-previews/${stem}.webp`);
 });
 
 test("transformToCertificateData prefers previewUrl when Strapi provides one", () => {
@@ -70,7 +117,6 @@ test("transformToCertificateData prefers previewUrl when Strapi provides one", (
     certificate.previewImageUrl,
     "https://storage.yandexcloud.net/ncfg-test/certificate-preview.png"
   );
-  assert.equal(certificate.previewKind, "image");
 });
 
 test("transformToCertificateData falls back for unsupported file types", () => {
@@ -86,5 +132,4 @@ test("transformToCertificateData falls back for unsupported file types", () => {
 
   assert.equal(certificate.fileType, "DOCX");
   assert.equal(certificate.previewImageUrl, null);
-  assert.equal(certificate.previewKind, "fallback");
 });

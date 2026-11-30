@@ -1,48 +1,14 @@
 import Image from "next/image";
-import { ArrowRight, Mail, Phone, FileText, MapPin } from "lucide-react";
+import { CalendarDays, Mail, Phone, FileText, MapPin } from "lucide-react";
 import type { ReactNode } from "react";
 import { CmsAwareLink } from "@/shared/ui/CmsAwareLink";
 import { Container } from "@/shared/ui/Container";
-import { Button } from "@/shared/ui/Button";
+import type { StrapiSiteSetting } from "@/shared/api/types/strapi";
 import { cn } from "@/shared/lib/cn";
 
-interface LegalDocument {
-  label: string;
-  href: string;
-  type: string;
-}
-
-interface FooterData {
-  organization: {
-    fullName: string;
-    shortName: string;
-  };
-  contacts: {
-    phone: string;
-    email: string;
-  };
-  social: Array<{
-    label: string;
-    href: string;
-  }>;
-  legalLinks: Array<{
-    label: string;
-    href: string;
-  }>;
-  legalDocuments: {
-    title: string;
-    items: LegalDocument[];
-  };
-  copyright: {
-    years: string;
-    text: string;
-    notice: string;
-  };
-}
-
 interface FooterProps {
-  data: FooterData;
-  ctaHref?: string;
+  settings: StrapiSiteSetting;
+  isConsultationPage?: boolean;
 }
 
 const navigation = [
@@ -149,10 +115,9 @@ function FooterLink({
   );
 }
 
-export function Footer({ data, ctaHref = "/#lead-form" }: FooterProps) {
-  const hasLegalDocuments =
-    Boolean(data.legalDocuments) && data.legalDocuments.items.length > 0;
-  const legalLinks = data.legalLinks.map((item) => ({
+export function Footer({ settings, isConsultationPage = false }: FooterProps) {
+  const hasLegalDocuments = settings.legalDocuments.length > 0;
+  const legalLinks = settings.legalLinks.map((item) => ({
     ...item,
     href: normalizeLegalLinkHref(item),
   }));
@@ -174,23 +139,21 @@ export function Footer({ data, ctaHref = "/#lead-form" }: FooterProps) {
   const badgeClassName =
     "rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-white/60";
 
-  const ctaButtonClassName =
-    "rounded-full !bg-white/10 !text-white border border-white/20 hover:!bg-white/15 hover:shadow-[0_16px_44px_rgba(88,168,224,0.16)]";
-
-  const phoneSanitized = data.contacts.phone.replace(/\s/g, "");
-  const phoneWorkingHours = "(9-18 мск)";
+  const phoneSanitized = settings.contactsPhone.replace(/\s/g, "");
+  const phoneWorkingHours = "(9–18 мск)";
   const officeAddress =
     "125414, Город Москва, ул. Петрозаводская, дом 18, корпус 1, квартира 110";
   const officeAddressHref =
     "https://yandex.ru/maps/213/moscow/house/petrozavodskaya_ulitsa_18k1/Z04Ycg5oQEAHQFtvfXR3dHhhYA==/";
 
-  const copyrightTitle = data.copyright.years
-    ? `© ${data.copyright.years} ${data.organization.shortName}.`
-    : `© ${data.organization.shortName}.`;
+  const copyrightTitle = settings.copyrightYears
+    ? `© ${settings.copyrightYears} ${settings.organizationShortName}.`
+    : `© ${settings.organizationShortName}.`;
 
+  const copyrightText = settings.copyrightText ?? "";
   const showCopyrightText =
-    Boolean(data.copyright.text.trim()) &&
-    normalizeCopyrightLine(data.copyright.text) !==
+    Boolean(copyrightText.trim()) &&
+    normalizeCopyrightLine(copyrightText) !==
       normalizeCopyrightLine(copyrightTitle);
 
   return (
@@ -207,78 +170,6 @@ export function Footer({ data, ctaHref = "/#lead-form" }: FooterProps) {
                 "bg-gradient-to-b from-white/[0.06] to-transparent"
               )}
             />
-
-            <div
-              className={cn(
-                "relative flex flex-col gap-4 px-6 py-6 md:flex-row md:items-center md:justify-between md:px-8 md:py-7",
-                "border-b",
-                dividerClassName
-              )}
-            >
-              <div className="min-w-0">
-                <div
-                  className="text-xs font-semibold text-white/60"
-                >
-                  Консультация бесплатно
-                </div>
-                <div
-                  className="mt-1 text-lg md:text-xl font-semibold tracking-tight text-white"
-                >
-                  Поможем выбрать формат программы
-                </div>
-                <div
-                  className="mt-1 text-sm text-white/65"
-                >
-                  Ответим в течение 1 дня
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <Button
-                  href={ctaHref}
-                  variant="secondary"
-                  size="md"
-                  data-ym-goal="cta_click"
-                  data-ym-cta-location="footer"
-                  className={ctaButtonClassName}
-                >
-                  Оставить заявку
-                  <ArrowRight
-                    className="ml-2 h-4 w-4 opacity-80"
-                    aria-hidden="true"
-                  />
-                </Button>
-
-                <div className="flex flex-wrap items-center gap-2 lg:shrink-0 lg:flex-nowrap">
-                  <a
-                    href={`tel:${phoneSanitized}`}
-                    data-ym-goal="phone_click"
-                    className={cn(
-                      "inline-flex h-11 items-center gap-2 rounded-full border px-6 text-base font-semibold transition-colors",
-                      "border-white/15 bg-white/5 text-white/80 hover:bg-white/10 hover:text-white"
-                    )}
-                  >
-                    <Phone size={14} className={iconAccentClassName} />
-                    <span className="whitespace-nowrap">{data.contacts.phone}</span>
-                    <span className="whitespace-nowrap text-xs font-medium text-white/50">
-                      {phoneWorkingHours}
-                    </span>
-                  </a>
-
-                  <a
-                    href={`mailto:${data.contacts.email}`}
-                    data-ym-goal="email_click"
-                    className={cn(
-                      "inline-flex h-11 items-center gap-2 rounded-full border px-6 text-base font-semibold transition-colors",
-                      "border-white/15 bg-white/5 text-white/80 hover:bg-white/10 hover:text-white"
-                    )}
-                  >
-                    <Mail size={14} className={iconAccentClassName} />
-                    {data.contacts.email}
-                  </a>
-                </div>
-              </div>
-            </div>
 
             <div
               className={cn(
@@ -308,12 +199,12 @@ export function Footer({ data, ctaHref = "/#lead-form" }: FooterProps) {
                   <span
                     className="text-base font-semibold leading-none tracking-[0.11em] text-white sm:text-xl lg:text-xl lg:tracking-[0.14em]"
                   >
-                    {data.organization.shortName}
+                    {settings.organizationShortName}
                   </span>
                 </CmsAwareLink>
 
                 <p className={cn("mt-4 leading-relaxed", mutedTextClassName)}>
-                  {data.organization.fullName}
+                  {settings.organizationFullName}
                 </p>
 
                 <div className={cn("mt-5 space-y-2", mutedTextClassName)}>
@@ -321,16 +212,18 @@ export function Footer({ data, ctaHref = "/#lead-form" }: FooterProps) {
                     href={`tel:${phoneSanitized}`}
                     data-ym-goal="phone_click"
                     className={cn(
-                      "flex items-center gap-2 transition-colors",
+                      "flex items-start gap-2 transition-colors",
                       "text-white/70 hover:text-white"
                     )}
                   >
-                    <Phone size={14} className={iconAccentClassName} />
-                    <span>{data.contacts.phone}</span>
-                    <span className="text-xs text-white/50">{phoneWorkingHours}</span>
+                    <Phone aria-hidden="true" size={14} className={cn(iconAccentClassName, "mt-[3px] shrink-0")} />
+                    <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                      <span className="whitespace-nowrap">{settings.contactsPhone}</span>
+                      <span className="whitespace-nowrap text-xs text-white/60">{phoneWorkingHours}</span>
+                    </span>
                   </a>
                   <a
-                    href={`mailto:${data.contacts.email}`}
+                    href={`mailto:${settings.contactsEmail}`}
                     data-ym-goal="email_click"
                     className={cn(
                       "flex items-center gap-2 transition-colors",
@@ -338,8 +231,17 @@ export function Footer({ data, ctaHref = "/#lead-form" }: FooterProps) {
                     )}
                   >
                     <Mail size={14} className={iconAccentClassName} />
-                    {data.contacts.email}
+                    {settings.contactsEmail}
                   </a>
+                  <CmsAwareLink
+                    href={isConsultationPage ? "#lead-form" : "/consultation"}
+                    data-ym-goal="cta_click"
+                    data-ym-cta-location="footer"
+                    className="flex min-h-11 w-fit max-w-full items-center gap-2 rounded-sm py-1 font-medium text-sky-200 underline decoration-sky-200/60 underline-offset-4 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-200"
+                  >
+                    <CalendarDays aria-hidden="true" size={14} className={cn(iconAccentClassName, "shrink-0")} />
+                    <span className="text-pretty">Записаться на бесплатную консультацию</span>
+                  </CmsAwareLink>
                   <a
                     href={officeAddressHref}
                     target="_blank"
@@ -382,7 +284,7 @@ export function Footer({ data, ctaHref = "/#lead-form" }: FooterProps) {
               >
                 <h3 className={sectionTitleClassName}>Социальные сети</h3>
                 <ul className="mt-4 space-y-3">
-                  {data.social.map((item) => (
+                  {settings.socialLinks.map((item) => (
                     <li key={item.href}>
                       <a href={item.href} className={linkClassName} target="_blank" rel="noopener noreferrer" data-ym-goal="social_click">
                         {item.label}
@@ -424,9 +326,9 @@ export function Footer({ data, ctaHref = "/#lead-form" }: FooterProps) {
                     dividerClassName
                   )}
                 >
-                  <h3 className={sectionTitleClassName}>{data.legalDocuments.title}</h3>
+                  <h3 className={sectionTitleClassName}>{settings.legalDocumentsTitle ?? "Юридические документы"}</h3>
                   <ul className="mt-4 space-y-3">
-                    {data.legalDocuments.items.map((doc) => {
+                    {settings.legalDocuments.map((doc) => {
                       const badge =
                         doc.type === "pdf" || doc.type === "docx"
                           ? doc.type.toUpperCase()
@@ -461,8 +363,8 @@ export function Footer({ data, ctaHref = "/#lead-form" }: FooterProps) {
                 className="flex flex-col gap-1 text-sm text-white/50"
               >
                 <p>{copyrightTitle}</p>
-                {showCopyrightText && <p>{data.copyright.text}</p>}
-                {data.copyright.notice && <p>{data.copyright.notice}</p>}
+                {showCopyrightText && <p>{copyrightText}</p>}
+                {settings.copyrightNotice && <p>{settings.copyrightNotice}</p>}
               </div>
             </div>
           </div>

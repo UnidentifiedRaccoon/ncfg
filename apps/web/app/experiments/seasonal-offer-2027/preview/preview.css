@@ -1,0 +1,93 @@
+.seasonal-offer-preview {
+  --offer-title: clamp(1.875rem, 1.45rem + 1.5vw, 2.625rem);
+  --offer-subtitle: clamp(1.375rem, 1.25rem + .65vw, 1.75rem);
+  --offer-item-title: clamp(1.125rem, 1.05rem + .35vw, 1.3125rem);
+  --offer-lead: clamp(1rem, .95rem + .25vw, 1.125rem);
+  --offer-section-inset: clamp(2.5rem, 5vw, 3.5rem);
+  --offer-content-gap: clamp(1.5rem, 3vw, 2rem);
+  --offer-paper-inset: clamp(1.25rem, 3vw, 2rem);
+  --offer-rail: 70rem;
+
+  & #program-hero-heading { font-weight: 360; }
+
+  /* One reading grid for the editorial sections and the shared conversion widgets. */
+  & :is(#topics, #results, #launch, #team, #lead-form, #faq) > div:first-child {
+    max-width: var(--offer-rail);
+  }
+
+  & :is(#topics-heading, #results-heading, #launch-heading, #team-heading),
+  & :is(#lead-form, #faq) h2 {
+    font-size: var(--offer-title);
+    line-height: 1.1;
+    font-weight: 480;
+    letter-spacing: -.035em;
+    text-wrap: balance;
+  }
+
+  & :is(#report-contents, #projects-heading) {
+    font-size: var(--offer-subtitle);
+    line-height: 1.2;
+    font-weight: 540;
+    letter-spacing: -.025em;
+  }
+
+  & :is(#topics li h3, #launch li h3, #results dt) {
+    font-size: var(--offer-item-title);
+    line-height: 1.25;
+    font-weight: 560;
+    letter-spacing: -.02em;
+  }
+
+  & :is(#topics-heading, #team-heading) + p,
+  & #launch header p,
+  & #lead-form h2 + p {
+    max-width: 62ch;
+    font-size: var(--offer-lead);
+    line-height: 1.5;
+  }
+
+  & :is(#topics-heading, #team-heading) + p,
+  & #lead-form h2 + p { margin-top: var(--space-4); }
+
+  & :is(#topics, #lead-form, #faq) {
+    padding-block: var(--offer-section-inset);
+  }
+
+  & #topics header,
+  & #report-fragment,
+  & #team section[aria-labelledby="team-heading"] {
+    padding: var(--offer-paper-inset);
+  }
+
+  @media (min-width: 601px) {
+    & #topics header > span { font-size: clamp(2.5rem, 4.5vw, 4rem); }
+  }
+
+  & #topics li h3 + p { margin-top: var(--space-2); }
+
+  & #report-fragment { margin-top: var(--offer-content-gap); }
+  & #report-contents { padding-bottom: var(--space-4); }
+  & #report-fragment dl > div { padding-block: clamp(1rem, 2vw, 1.5rem); }
+  & #report-fragment dd strong {
+    font-size: clamp(1.625rem, 1.35rem + .9vw, 2rem);
+    line-height: 1.15;
+  }
+  & #report-fragment footer { margin-top: var(--space-4); }
+
+  & #launch-heading { max-width: 30ch; }
+  & #launch header + div { margin-top: var(--offer-content-gap); }
+  & #launch li dd { max-width: 65ch; }
+  & #launch { --step-gap: var(--offer-content-gap); }
+
+  & #team > div {
+    gap: var(--offer-content-gap);
+    padding-block: 0 var(--offer-section-inset);
+  }
+  & #projects-heading { margin-bottom: var(--space-4); }
+
+  & #faq h2 { text-align: start; }
+  & #faq > div > div {
+    max-width: none;
+  }
+  & #faq > div > div:has(> h2) { margin-bottom: var(--offer-content-gap); }
+}

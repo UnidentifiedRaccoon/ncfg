@@ -3,7 +3,14 @@ import Link from "next/link";
 import {
   ArrowLeft,
   ArrowUpRight,
+  CalendarDays,
+  Columns2,
+  FileText,
   GalleryHorizontalEnd,
+  LayoutTemplate,
+  ListOrdered,
+  MessageCircle,
+  UsersRound,
 } from "lucide-react";
 
 import { buildPageMetadata } from "@/shared/lib/metadata";
@@ -21,6 +28,56 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 const EXPERIMENTS = [
+  {
+    href: "/experiments/website-consultant",
+    title: "Консультант НЦФГ",
+    description: "Виджет на странице финансовых игр. Можно задать вопрос, открыть источник и продолжить диалог.",
+    icon: MessageCircle,
+  },
+  {
+    href: "/experiments/seasonal-offer-hr-report",
+    title: "Годовой отчёт для руководства",
+    description: "Отдельная страница отчёта с демонстрационными данными о вебинарах и финансовом здоровье команды.",
+    icon: FileText,
+  },
+  {
+    href: "/experiments/seasonal-offer-results",
+    title: "Результат в цифрах",
+    description: "Лист отчёта для HR по итогам годовой программы.",
+    icon: FileText,
+  },
+  {
+    href: "/experiments/seasonal-offer-launch",
+    title: "Три шага до первого вебинара",
+    description: "Роли HR и НЦФГ на каждом этапе запуска. Два оформления для сравнения.",
+    icon: ListOrdered,
+  },
+  {
+    href: "/experiments/seasonal-offer-topics",
+    title: "Восемь тем на год",
+    description: "Три варианта блока вебинаров сезонного офера 2027. Программа, вопросы сотрудников и календарь встреч.",
+    icon: CalendarDays,
+  },
+  {
+    href: "/experiments/seasonal-offer-program-hero",
+    title: "Hero с материалами программы",
+    description:
+      "Адаптивный маршрут из четырёх этапов с мобильным слайдером. Рядом — две компоновки для сравнения.",
+    icon: LayoutTemplate,
+  },
+  {
+    href: "/experiments/seasonal-offer-team",
+    title: "Команда программы",
+    description: "Варианты блока о методологах и экспертах НЦФГ с фотографиями мероприятий.",
+    icon: UsersRound,
+  },
+  {
+    href: "/experiments/seasonal-offer-2027",
+    title: "Сезонный офер 2027",
+    description:
+      "Годовая программа на 2027 год рядом с действующей страницей сезонного офера.",
+    icon: Columns2,
+  },
   {
     href: "/experiments/seasonal-offer-hero",
     title: "Hero сезонного офера",

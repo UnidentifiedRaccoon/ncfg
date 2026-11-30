@@ -26,34 +26,6 @@ export const metadata: Metadata = buildPageMetadata({
 
 export const revalidate = 60;
 
-function buildFooterData(siteSetting: Awaited<ReturnType<typeof fetchSiteSettings>>) {
-  return {
-    organization: {
-      fullName: siteSetting.organizationFullName,
-      shortName: siteSetting.organizationShortName,
-    },
-    contacts: {
-      phone: siteSetting.contactsPhone,
-      email: siteSetting.contactsEmail,
-    },
-    social: siteSetting.socialLinks.map((link) => ({ label: link.label, href: link.href })),
-    legalLinks: siteSetting.legalLinks.map((link) => ({ label: link.label, href: link.href })),
-    legalDocuments: {
-      title: siteSetting.legalDocumentsTitle ?? "Юридические документы",
-      items: siteSetting.legalDocuments.map((document) => ({
-        label: document.label,
-        href: document.href,
-        type: document.type,
-      })),
-    },
-    copyright: {
-      years: siteSetting.copyrightYears ?? "",
-      text: siteSetting.copyrightText ?? "",
-      notice: siteSetting.copyrightNotice ?? "",
-    },
-  };
-}
-
 export default async function HistoryPage() {
   const [siteSetting, aboutPage, portfolioPage] = await Promise.all([
     fetchSiteSettings(),
@@ -128,7 +100,7 @@ export default async function HistoryPage() {
         </HeroMotionScene>
       </main>
 
-      <Footer data={buildFooterData(siteSetting)} />
+      <Footer settings={siteSetting} />
     </>
   );
 }

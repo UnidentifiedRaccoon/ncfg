@@ -5,8 +5,9 @@ import {
   type StrapiResponse,
 } from '../lib/strapi';
 import type { StrapiCertificate, StrapiMedia } from './types/strapi';
+import certificatePreviewFiles from './certificate-previews.json';
 
-export type CertificatePreviewKind = 'image' | 'pdf' | 'fallback';
+const bundledCertificatePreviews = new Set(certificatePreviewFiles);
 
 export interface CertificateData {
   id: string;
@@ -17,14 +18,22 @@ export interface CertificateData {
   fileMime: string;
   fileUrl: string;
   previewImageUrl: string | null;
-  previewKind: CertificatePreviewKind;
   order: number;
 }
 
-function resolvePreviewImageUrl(file: StrapiMedia): string | null {
+function resolvePreviewImageUrl(file: StrapiMedia, fileUrl: string): string | null {
   const previewUrl = getStrapiMediaUrl(file.previewUrl);
   if (previewUrl) {
     return previewUrl;
+  }
+
+  if (file.mime === 'application/pdf') {
+    // Match the original upload filename, including its Strapi hash.
+    const [urlWithoutQuery] = fileUrl.split(/[?#]/, 1);
+    const stem = urlWithoutQuery.split('/').at(-1)?.replace(/\.pdf$/i, '');
+    return stem && bundledCertificatePreviews.has(stem)
+      ? `/certificate-previews/${stem}.webp`
+      : null;
   }
 
   if (!file.mime.startsWith('image/')) return null;
@@ -44,21 +53,6 @@ function resolvePreviewImageUrl(file: StrapiMedia): string | null {
   }
 
   return null;
-}
-
-function resolvePreviewKind(
-  file: StrapiMedia,
-  previewImageUrl: string | null
-): CertificatePreviewKind {
-  if (previewImageUrl) {
-    return 'image';
-  }
-
-  if (file.mime === 'application/pdf') {
-    return 'pdf';
-  }
-
-  return 'fallback';
 }
 
 function normalizeFileType(fileType: string | null | undefined, file: StrapiMedia): string {
@@ -84,16 +78,24 @@ function normalizeFileType(fileType: string | null | undefined, file: StrapiMedi
 }
 
 export async function getCertificates(limit?: number): Promise<StrapiCertificate[]> {
-  const query = buildQueryString({
-    fields: ['title', 'slug', 'company', 'year', 'fileType', 'order', 'sourceFileId'],
-    populate: ['file'],
-    sort: ['order:asc', 'id:asc'],
-    ...(typeof limit === 'number' ? { pagination: { limit } } : {}),
-  });
+  const certificates: StrapiCertificate[] = [];
+  let pageCount = 1;
 
-  const response = await fetchAPI<StrapiResponse<StrapiCertificate[]>>(`/certificates${query}`);
+  for (let page = 1; page <= pageCount; page += 1) {
+    const query = buildQueryString({
+      fields: ['title', 'slug', 'company', 'year', 'fileType', 'order', 'sourceFileId'],
+      populate: ['file'],
+      sort: ['order:asc', 'id:asc'],
+      pagination: { page, pageSize: 100 },
+    });
+    const response = await fetchAPI<StrapiResponse<StrapiCertificate[]>>(`/certificates${query}`);
+    certificates.push(...response.data);
+    pageCount = response.meta.pagination?.pageCount ?? page;
+  }
 
-  return response.data;
+  // Keep the editorial order within each year and place undated documents last.
+  certificates.sort((a, b) => (b.year ?? Number.MIN_SAFE_INTEGER) - (a.year ?? Number.MIN_SAFE_INTEGER));
+  return limit === undefined || limit < 0 ? certificates : certificates.slice(0, limit);
 }
 
 export function transformToCertificateData(certificate: StrapiCertificate): CertificateData {
@@ -108,7 +110,7 @@ export function transformToCertificateData(certificate: StrapiCertificate): Cert
     throw new Error(`Certificate "${certificate.slug}" is missing file.url.`);
   }
 
-  const previewImageUrl = resolvePreviewImageUrl(file);
+  const previewImageUrl = resolvePreviewImageUrl(file, fileUrl);
 
   return {
     id: certificate.documentId,
@@ -119,7 +121,6 @@ export function transformToCertificateData(certificate: StrapiCertificate): Cert
     fileMime: file.mime,
     fileUrl,
     previewImageUrl,
-    previewKind: resolvePreviewKind(file, previewImageUrl),
     order: certificate.order,
   };
 }

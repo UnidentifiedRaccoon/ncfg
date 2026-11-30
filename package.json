@@ -4,6 +4,7 @@
   "scripts": {
     "dev": "node scripts/dev.mjs web",
     "dev:web": "node scripts/dev.mjs web",
+    "dev:consultant": "node scripts/dev.mjs web --consultant",
     "dev:cms": "node scripts/dev.mjs cms",
     "dev:full": "node scripts/dev.mjs full",
     "dev:doctor": "node scripts/dev.mjs doctor",

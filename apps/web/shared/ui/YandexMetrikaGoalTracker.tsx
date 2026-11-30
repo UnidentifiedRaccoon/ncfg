@@ -14,7 +14,7 @@ export function YandexMetrikaGoalTracker() {
   useEffect(() => {
     function handleClick(event: MouseEvent) {
       const target = event.target;
-      if (!(target instanceof Element)) return;
+      if (!(target instanceof Element) || target.closest("[data-consultant-widget]")) return;
 
       const goalElement = target.closest("[data-ym-goal]");
       if (!(goalElement instanceof HTMLElement)) return;

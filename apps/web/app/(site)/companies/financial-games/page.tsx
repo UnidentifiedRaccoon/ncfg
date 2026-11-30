@@ -33,34 +33,7 @@ export default async function FinancialGamesPage() {
         <FinancialGamesLanding />
         <LeadForm audience="corporate" program={{ id: "financial-games", title: "Финансовые игры" }} />
       </main>
-      <Footer
-        ctaHref="#lead-form"
-        data={{
-          organization: {
-            fullName: siteSetting.organizationFullName,
-            shortName: siteSetting.organizationShortName,
-          },
-          contacts: {
-            phone: siteSetting.contactsPhone,
-            email: siteSetting.contactsEmail,
-          },
-          social: siteSetting.socialLinks.map((link) => ({ label: link.label, href: link.href })),
-          legalLinks: siteSetting.legalLinks.map((link) => ({ label: link.label, href: link.href })),
-          legalDocuments: {
-            title: siteSetting.legalDocumentsTitle ?? "Юридические документы",
-            items: siteSetting.legalDocuments.map((document) => ({
-              label: document.label,
-              href: document.href,
-              type: document.type,
-            })),
-          },
-          copyright: {
-            years: siteSetting.copyrightYears ?? "",
-            text: siteSetting.copyrightText ?? "",
-            notice: siteSetting.copyrightNotice ?? "",
-          },
-        }}
-      />
+      <Footer settings={siteSetting} />
     </>
   );
 }

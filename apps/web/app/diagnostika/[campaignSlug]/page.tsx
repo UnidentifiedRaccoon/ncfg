@@ -23,34 +23,6 @@ async function loadDiagnosticCampaign(campaignSlug: string) {
   }
 }
 
-function buildFooterData(siteSetting: Awaited<ReturnType<typeof fetchSiteSettings>>) {
-  return {
-    organization: {
-      fullName: siteSetting.organizationFullName,
-      shortName: siteSetting.organizationShortName,
-    },
-    contacts: {
-      phone: siteSetting.contactsPhone,
-      email: siteSetting.contactsEmail,
-    },
-    social: siteSetting.socialLinks.map((link) => ({ label: link.label, href: link.href })),
-    legalLinks: siteSetting.legalLinks.map((link) => ({ label: link.label, href: link.href })),
-    legalDocuments: {
-      title: siteSetting.legalDocumentsTitle ?? "Юридические документы",
-      items: siteSetting.legalDocuments.map((document) => ({
-        label: document.label,
-        href: document.href,
-        type: document.type,
-      })),
-    },
-    copyright: {
-      years: siteSetting.copyrightYears ?? "",
-      text: siteSetting.copyrightText ?? "",
-      notice: siteSetting.copyrightNotice ?? "",
-    },
-  };
-}
-
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { campaignSlug } = await params;
   const campaign = await loadDiagnosticCampaign(campaignSlug);
@@ -103,7 +75,7 @@ export default async function DiagnosticCampaignPage({ params }: PageProps) {
         />
       </main>
       {isNavigationLayoutVisible && siteSetting ? (
-        <Footer data={buildFooterData(siteSetting)} />
+        <Footer settings={siteSetting} />
       ) : null}
     </>
   );
