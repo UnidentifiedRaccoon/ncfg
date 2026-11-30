@@ -16,7 +16,9 @@ function reportOrigin(body: Record<string, unknown>): InputOrigin | { inputMode:
 export async function recordConsultantTurn(
   body: Record<string, unknown>, startedAt: number, reply: Reply | null
 ) {
-  if (process.env.CONSULTANT_JOURNAL_ENABLED !== "1" || body.journalNoticeVersion !== 1) return;
+  if (process.env.CONSULTANT_JOURNAL_ENABLED !== "1") return;
+  // Tabs opened before the UI update send the previous widget's notice version.
+  if (body.journalEnabled !== true && body.journalNoticeVersion !== 1) return;
   let pagePath = "/";
   if (typeof body.pagePath === "string") {
     try {

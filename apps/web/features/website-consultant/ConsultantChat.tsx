@@ -5,7 +5,6 @@ import { ArrowUpRight, ChevronUp, MessagesSquare, X } from "lucide-react";
 import { trackConsultant } from "./consultantAnalytics";
 import { turnsStorageKey } from "./consultantSession";
 import { SuggestionButton } from "./SuggestionButton";
-import { RecordingNotice } from "./RecordingNotice";
 import type { ConsultantQuestions, ConsultantScope } from "./types";
 import { useConsultantPanel } from "./useConsultantPanel";
 import styles from "./consultant-panel.module.css";
@@ -84,7 +83,6 @@ export function ConsultantChat({ pagePath, questions, journalEnabled, scope = "e
           {hasConversation ? "Продолжить диалог" : "Спросить НЦФГ"}
           <ChevronUp className={styles.chevron} size={18} aria-hidden="true" />
         </button>
-        {journalEnabled && !hasConversation && <div className={styles.previewNotice}><RecordingNotice /></div>}
         {!hasConversation && (
           <SuggestionButton scope={scope} pagePath={pagePath} origin={{ inputMode: "suggestion", position: 1, surface: "preview" }} className={styles.previewQuestion} aria-haspopup="dialog" aria-controls={panelId}
             onClick={() => { setInitialQuestion(suggestion); showPanel(); }}>
@@ -114,7 +112,6 @@ export function ConsultantChat({ pagePath, questions, journalEnabled, scope = "e
             <X size={20} aria-hidden="true" />
           </button>
         </header>
-        {journalEnabled && <RecordingNotice />}
         {activated && (
           <Suspense fallback={<p className={styles.loading} role="status">Открываем чат…</p>}>
             <Conversation pagePath={pagePath} scope={scope} questions={questions} journalEnabled={journalEnabled} open={open} initialQuestion={initialQuestion} onStarted={onStarted} />

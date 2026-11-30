@@ -32,7 +32,7 @@ function PublicPageConsultant({ path }: { path: string }) {
         setConfig({ questions: result.questions, journalEnabled: result.journalEnabled });
       }
     }
-    // The server controls both availability and the pre-send recording notice.
+    // The server controls widget availability and whether journaling is enabled.
     // If the configuration cannot be read, keep the launcher closed.
     void read().catch(() => {});
     return () => controller.abort();

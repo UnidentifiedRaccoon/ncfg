@@ -140,16 +140,3 @@
     to { opacity: 1; transform: translateY(0); }
   }
 }
-
-.notice {
-  flex: none;
-  margin: 0;
-  padding: 10px 16px;
-  color: var(--color-gray-600);
-  background: var(--color-gray-50);
-  border-bottom: 1px solid var(--color-gray-200);
-  font-size: 12px;
-  line-height: 1.5;
-}
-.notice a { color: var(--color-primary); text-decoration: underline; text-underline-offset: 2px; }
-@media (max-width: 767px) { .previewNotice { display: none; } }

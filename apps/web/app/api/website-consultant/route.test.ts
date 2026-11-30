@@ -21,11 +21,11 @@ test("public gate, admission, final reply journaling, read-only profile and unav
     CONSULTANT_REQUESTS_PER_MINUTE: "5", CONSULTANT_TOKENS_PER_DAY: "2000000",
   });
   const group = randomUUID();
-  const request = (notice = true) => new Request("http://localhost/api/website-consultant", {
+  const request = (journalEnabled = true) => new Request("http://localhost/api/website-consultant", {
     method: "POST", body: JSON.stringify({
       question: "Цена для группы?", history: [], pagePath: "/companies/financial-games", conversationId: group,
       turnId: randomUUID(), inputMode: "suggestion", position: 3, surface: "panel",
-      journalNoticeVersion: notice ? 1 : undefined,
+      journalEnabled: journalEnabled || undefined,
     }),
   });
   let failWrite = false;
@@ -34,7 +34,7 @@ test("public gate, admission, final reply journaling, read-only profile and unav
   const outgoing = t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
     if (url.startsWith("https://foundation-models.")) {
       providers++;
-      assert.doesNotMatch(String(init.body), /journalNoticeVersion|conversationId|turnId|inputMode/);
+      assert.doesNotMatch(String(init.body), /journalEnabled|journalNoticeVersion|conversationId|turnId|inputMode/);
       return Response.json({ choices: [{message:{content: JSON.stringify({
         kind: "answer", text: "Неподтверждённый результат", sources: ["S99"],
       })}}], usage: {total_tokens: 1234} });
