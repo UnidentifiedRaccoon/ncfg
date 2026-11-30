@@ -1,5 +1,6 @@
 import { ArrowRight, ShieldCheck } from "lucide-react";
 
+import { companyListLabel, companyNames } from "@/shared/lib/company-list";
 import { cn } from "@/shared/lib/cn";
 import { Container } from "@/shared/ui/Container";
 import { Button } from "@/shared/ui/Button";
@@ -19,7 +20,7 @@ interface HeroLayoutProps {
   primaryAction: HeroAction;
   secondaryAction?: HeroAction;
   eyebrow?: string;
-  trustChips?: string[];
+  trustChips?: readonly string[];
   imageSrc: string;
   imageAlt?: string;
   noSentinel?: boolean;
@@ -28,13 +29,6 @@ interface HeroLayoutProps {
 }
 
 const DEFAULT_EYEBROW = "С 2005 года. Проекты по всей России";
-const DEFAULT_TRUST_CHIPS = [
-  "Лемана ПРО",
-  "Газпромнефть",
-  "Сбер",
-  "ВТБ Мои Инвестиции",
-  "Марс",
-];
 
 export function HeroLayout({
   headline,
@@ -43,7 +37,7 @@ export function HeroLayout({
   primaryAction,
   secondaryAction,
   eyebrow = DEFAULT_EYEBROW,
-  trustChips = DEFAULT_TRUST_CHIPS,
+  trustChips = companyNames,
   imageSrc,
   imageAlt = "",
   noSentinel,
@@ -129,7 +123,7 @@ export function HeroLayout({
 
                 <div className="flex flex-wrap items-center gap-2 text-xs text-white/55">
                   <ShieldCheck className="h-4 w-4 text-[#3B82F6]" aria-hidden="true" />
-                  <span className="font-medium text-white/70">Нам доверяют:</span>
+                  <span className="font-medium text-white/70">{companyListLabel}:</span>
                   {trustChips.slice(0, 8).map((chip) => (
                     <span
                       key={chip}

@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import { initializeConsultantSuggestions } from './consultant-suggestions';
 
 const LOCAL_API_TOKEN_NAMES = {
   read: 'NCFG local launcher read',
@@ -75,7 +76,12 @@ export default {
    *
    * This gives you an opportunity to extend code.
    */
-  register(/* { strapi } */) {},
+  async register({ strapi }) {
+    await strapi.service("admin::permission").actionProvider.register({
+      section: "settings", category: "Консультант", displayName: "Читать диалоги",
+      uid: "consultant.dialogs.read",
+    });
+  },
 
   /**
    * An asynchronous bootstrap function that runs before
@@ -86,6 +92,30 @@ export default {
    */
   async bootstrap({ strapi }) {
     await bootstrapLocalApiTokens(strapi);
+    if (process.env.NODE_ENV === 'production') {
+      await initializeConsultantSuggestions(strapi);
+    }
+
+    const journal = strapi.service("api::consultant-turn.consultant-turn");
+    const journalConfig = { policies: ["admin::isAuthenticatedAdmin", {
+      name: "admin::hasPermissions", config: { actions: ["api::consultant.dialogs.read"] },
+    }] };
+    strapi.server.routes({
+      type: "admin", prefix: "/consultant-tools",
+      routes: [{
+        method: "GET", path: "/dialogs", config: journalConfig,
+        handler: async (ctx) => {
+          ctx.set("Cache-Control", "private, no-store");
+          ctx.body = await journal.list(ctx.query);
+        },
+      }, {
+        method: "GET", path: "/dialogs/:conversationId", config: journalConfig,
+        handler: async (ctx) => {
+          ctx.set("Cache-Control", "private, no-store");
+          ctx.body = await journal.detail(ctx.params.conversationId, ctx.query);
+        },
+      }],
+    });
 
     const submissionUid = 'api::diagnostic-submission.diagnostic-submission';
     const hrSubmissionUid = 'api::hr-diagnostic-submission.hr-diagnostic-submission';

@@ -1,0 +1,116 @@
+.section {
+  --paper: #fffcf5;
+  --rule: #d7dfde;
+  padding-block: clamp(44px, 6vw, 88px) var(--offer-section-inset, clamp(44px, 6vw, 88px));
+  scroll-margin-top: 4rem;
+  color: var(--color-primary);
+  background: #eef3f6;
+}
+
+.board {
+  border-radius: var(--radius-xl);
+  background: var(--paper);
+  box-shadow: 0 2px #c4cdcf, 0 6px 0 -2px #faf8f1, 0 8px 0 -3px #bfcad0,
+    0 16px 36px -22px #2c516b70;
+}
+
+.cover {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-6);
+  padding: clamp(32px, 4vw, 56px);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  color: #f9fbff;
+  background: linear-gradient(110deg, #1e3a5f, #294d71 72%, #365b79);
+}
+
+.cover::before,
+.cover::after {
+  content: "";
+  position: absolute;
+  top: -12px;
+  width: 9px;
+  height: 25px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #6e879a, #cad9e2 50%, #839db0);
+  box-shadow: 0 3px 1px #122a43;
+}
+.cover::before { left: 8%; }
+.cover::after { right: 8%; }
+
+.cover h2 {
+  font-size: clamp(34px, 4.6vw, 64px);
+  font-weight: 430;
+  line-height: 1.06;
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+
+.cover p {
+  max-width: 54ch;
+  margin-top: var(--space-4);
+  color: #dce8f0;
+  font-size: clamp(16px, 1.4vw, 19px);
+  line-height: 1.48;
+}
+
+.year {
+  color: #b7d7ea;
+  font-size: clamp(54px, 7.8vw, 114px);
+  font-weight: 410;
+  line-height: 1;
+  letter-spacing: -.04em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  overflow: hidden;
+  background: var(--rule);
+}
+
+.sheet {
+  padding: clamp(20px, 2.1vw, 32px);
+  background: var(--paper);
+}
+
+.sheetDate {
+  color: #386483;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.sheetCopy { margin-top: var(--space-4); }
+.sheetCopy h3 {
+  color: var(--color-primary);
+  font-size: clamp(21px, 1.75vw, 26px);
+  line-height: 1.16;
+  letter-spacing: -.028em;
+  font-weight: 540;
+  text-wrap: balance;
+}
+.sheetCopy p {
+  margin-top: 10px;
+  color: var(--color-gray-600);
+  font-size: 16px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+@media (max-width: 1023px) {
+  .calendar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .calendar { grid-template-columns: minmax(0, 1fr); }
+  .cover { flex-direction: column-reverse; align-items: flex-start; gap: 12px; padding: 24px 20px; }
+  .year { font-size: 22px; letter-spacing: -.02em; }
+  .cover p, .sheetCopy { margin-top: 10px; }
+}
+@media (min-width: 1024px) {
+  .section { scroll-margin-top: 5rem; }
+}

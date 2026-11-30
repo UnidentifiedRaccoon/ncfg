@@ -56,6 +56,20 @@ export const YM_GOALS = {
   // Diagnostic funnel
   DIAGNOSTIC_STEP: "diagnostic_step",
 
+  // Website consultant. These goals carry only a section and an optional latency band.
+  CONSULTANT_SHOWN: "consultant_shown",
+  CONSULTANT_OPENED: "consultant_opened",
+  CONSULTANT_SUGGESTION: "consultant_suggestion",
+  CONSULTANT_SUGGESTION_SHOWN: "consultant_suggestion_shown",
+  CONSULTANT_SENT: "consultant_sent",
+  CONSULTANT_FIRST: "consultant_first_question",
+  CONSULTANT_ANSWER: "consultant_answer",
+  CONSULTANT_MISSING: "consultant_missing",
+  CONSULTANT_ERROR: "consultant_error",
+  CONSULTANT_CLARIFY: "consultant_clarify",
+  CONSULTANT_FORM: "consultant_form_click",
+  CONSULTANT_CLOSED_PENDING: "consultant_closed_pending",
+
   // Errors
   PAGE_NOT_FOUND: "page_not_found",
 } as const;

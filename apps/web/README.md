@@ -22,10 +22,10 @@ The canonical entrypoint is the repository root:
 npm run dev
 ```
 
-It starts Next.js (including `app/api`) against production Strapi in read-only
-mode. The launcher installs dependencies only when the lockfile changed, keeps
-the read token in memory, disables writes/outbound integrations, and verifies
-both Next.js and a Strapi-backed page.
+It starts Next.js with Webpack, including `app/api`, and connects to production
+Strapi in read-only mode. The launcher checks dependencies, keeps the read token
+in memory, disables writes and outbound integrations, and verifies both health
+endpoints.
 
 Other profiles:
 
@@ -37,10 +37,9 @@ npm run dev:verify
 npm run dev:down
 ```
 
-See [`../../DEVELOPMENT.md`](../../DEVELOPMENT.md). The app-level `dev:local`
-and `dev:prod` scripts are low-level alternatives, not the normal onboarding
-path. The root launcher invokes the local Next.js binary directly so its
-environment and process lifecycle stay cross-platform and supervised.
+See [`../../DEVELOPMENT.md`](../../DEVELOPMENT.md) for the launcher setup. The
+app-level `dev`, `dev:local`, and `dev:prod` scripts invoke Next.js directly
+with `--webpack`.
 
 ## Strapi Tokens
 
@@ -51,7 +50,7 @@ Production deployments still require Content API tokens:
 - Write token: `Custom` with access required by `POST /api/diagnostic-submissions/intake` and `POST /api/hr-diagnostic-submissions/intake`
 
 Do not create or persist tokens for normal local development. `npm run dev`
-retrieves only the developer read token from Lockbox; `npm run dev:full`
+retrieves only the developer read token from Cloud.ru Secret Management. `npm run dev:full`
 bootstraps ephemeral local-only tokens automatically.
 
 ## Production (Yandex Cloud)

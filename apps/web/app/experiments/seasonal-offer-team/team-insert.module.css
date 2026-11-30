@@ -1,0 +1,45 @@
+.stage { display: grid; gap: clamp(32px, 4vw, 56px); padding-block: clamp(24px, 4vw, 56px); }
+.insert {
+  --pad: clamp(20px, 3vw, 36px);
+  background: var(--color-primary, #1e3a5f);
+  color: white;
+  padding: var(--pad);
+  border-radius: 24px;
+  box-shadow: 0 18px 50px -18px rgb(30 58 95 / 30%);
+}
+.insert h1, .columns h2 { font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.14; letter-spacing: -.025em; font-weight: 600; text-wrap: balance; }
+.insert p { color: #d8e3ef; line-height: 1.55; max-width: 70ch; margin-top: 12px; }
+.insert strong { color: white; }
+.action, .source { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; width: fit-content; font-weight: 600; }
+.action { justify-content: center; color: var(--color-primary); background: white; padding: 8px 22px; border-radius: 12px; }
+.action:hover { background: #eff4f8; }
+.source { text-decoration: underline; text-underline-offset: .22em; }
+.insert a:focus-visible { outline: 2px solid #aad8ff; outline-offset: 4px; }
+.compact, .signature { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--pad); }
+.columns { display: grid; grid-template-columns: 1.15fr 1fr; gap: var(--pad); }
+.columns .action { margin-top: 20px; }
+.proof {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  border-inline-start: 1px solid #64809e;
+  padding-inline-start: var(--pad);
+}
+.proof .stat, .case .caseMetric { margin: 0; color: white; font-size: 1.15rem; }
+.stat strong, .caseMetric strong { font-variant-numeric: tabular-nums; font-size: clamp(2.2rem, 3.7vw, 3.25rem); line-height: 1; font-weight: 550; letter-spacing: -.035em; white-space: nowrap; }
+.proof .source { margin-top: 8px; }
+.project { padding: 0; overflow: hidden; }
+.case { display: grid; grid-template-columns: 1fr minmax(175px,.46fr); column-gap: var(--pad); padding: var(--pad); }
+.case h1, .case > p { grid-column: 1; }
+.case .caseMetric { grid-column: 2; grid-row: 1 / 3; align-self: center; max-width: 20ch; }
+.caseMetric strong { display: block; margin-bottom: 5px; }
+.signature { padding: 20px var(--pad); background: #e8eff5; color: var(--color-primary); }
+.signature h2 { font-size: 1.25rem; font-weight: 600; }
+.signature p { margin-top: 4px; color: #394e62; }
+.signature .action { border: 1px solid #acbdcc; }
+.signature .action:focus-visible { outline-color: #215d91; }
+@media (max-width: 700px) {
+  .compact, .columns, .signature, .case { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .case { row-gap: 0; }
+  .case .caseMetric { grid-column: 1; grid-row: auto; margin-top: 18px; }
+  .proof { padding: 18px 0 0; border-inline-start: 0; border-top: 1px solid #64809e; }
+}

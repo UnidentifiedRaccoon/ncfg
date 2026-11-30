@@ -1,7 +1,7 @@
 import { fetchHeaderCompanyNavigation } from "@/shared/api/data-provider";
 import { withCmsFallback } from "@/shared/lib/cms-fallback";
 
-import { HeaderClient } from "./HeaderClient";
+import { HeaderClient, type DockTone } from "./HeaderClient";
 import {
   COMPANY_NAVIGATION,
   withFinancialGamesNavigation,
@@ -34,8 +34,8 @@ async function loadCompanyNavigation(): Promise<
   );
 }
 
-export async function Header() {
+export async function Header({ tone }: { tone?: DockTone } = {}) {
   const companyNavigation = withFinancialGamesNavigation(await loadCompanyNavigation());
 
-  return <HeaderClient companyNavigation={companyNavigation} />;
+  return <HeaderClient companyNavigation={companyNavigation} tone={tone} />;
 }

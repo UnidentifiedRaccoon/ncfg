@@ -1,0 +1,155 @@
+.widget {
+  color: var(--color-primary);
+  font-family: var(--font-inter), var(--font-sans), sans-serif;
+}
+
+.widget button { cursor: pointer; }
+.widget button:disabled { cursor: default; }
+.widget :where(button, textarea, a):focus-visible {
+  outline: 3px solid var(--color-secondary);
+  outline-offset: -3px;
+}
+
+.preview,
+.panel {
+  position: fixed;
+  z-index: 60;
+  inset: auto max(var(--space-6), env(safe-area-inset-right)) max(var(--space-6), env(safe-area-inset-bottom)) auto;
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-primary);
+  background: var(--color-white);
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xl);
+}
+
+.preview {
+  width: max-content;
+  max-width: min(21rem, calc(100vw - 2rem));
+}
+
+.launcher,
+.previewQuestion {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 46px;
+  gap: var(--space-3);
+  padding: 8px 16px;
+  text-align: left;
+}
+
+.launcher {
+  color: var(--color-white);
+  background: var(--color-primary);
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.launcher:hover { background: var(--color-gray-900); }
+.chevron { margin-left: auto; }
+.previewQuestion { font-size: 14px; line-height: 1.5; }
+.previewQuestion svg { flex: none; margin-left: auto; }
+.previewQuestion:hover, .close:hover { background: var(--color-gray-100); }
+
+.panel {
+  width: min(25.25rem, calc(100vw - 3rem));
+  height: min(39rem, calc(100dvh - 3rem));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  isolation: isolate;
+  overflow-anchor: none;
+}
+.panel[open] { display: flex; flex-direction: column; }
+.panel:not([open]), .preview[hidden], .grip { display: none; }
+
+.heading {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--space-3);
+  padding: 12px 12px 12px 20px;
+  color: var(--color-primary);
+  border-bottom: 1px solid var(--color-gray-200);
+}
+.heading h2 { margin: 0; font-size: 18px; font-weight: 650; line-height: 1.25; letter-spacing: -.025em; }
+.mark { display: grid; place-items: center; }
+.close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  margin-left: auto;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  color: var(--color-gray-600);
+}
+
+.loading { padding: var(--space-6); color: var(--color-gray-600); }
+
+.scrollLock { overflow: hidden; overscroll-behavior: none; }
+.scrollLock body {
+  position: fixed;
+  inset: var(--consultant-scroll-top) 0 auto 0;
+  overflow: hidden;
+}
+
+@media (max-width: 767px) {
+  .preview {
+    inset: auto max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) auto;
+    border-radius: var(--radius-lg);
+  }
+  .launcher { min-height: 48px; }
+  .previewQuestion, .chevron { display: none; }
+  .panel {
+    --consultant-viewport: 100dvh;
+    --sheet-gap: min(3rem, 6dvh);
+    inset: calc(var(--consultant-top, 0px) + var(--sheet-gap)) 0 auto;
+    width: 100%;
+    height: calc(var(--consultant-viewport) - var(--sheet-gap));
+    border-width: 1px 0 0;
+    border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+    overscroll-behavior: none;
+  }
+  .panel::backdrop { background: rgb(15 23 42 / 36%); }
+  .grip {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 100%;
+    height: 24px;
+    touch-action: none;
+  }
+  .grip::before {
+    width: 40px;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--color-gray-400);
+    content: "";
+  }
+  .heading { padding: 0 8px 8px 18px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel[open] { animation: panel-enter 150ms ease-out; }
+  @keyframes panel-enter {
+    from { opacity: .4; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+.notice {
+  flex: none;
+  margin: 0;
+  padding: 10px 16px;
+  color: var(--color-gray-600);
+  background: var(--color-gray-50);
+  border-bottom: 1px solid var(--color-gray-200);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.notice a { color: var(--color-primary); text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 767px) { .previewNotice { display: none; } }

@@ -1,6 +1,7 @@
 import Script from "next/script";
 import { Suspense } from "react";
 
+import { PublicConsultant } from "@/features/website-consultant";
 import { Header } from "@/widgets/Header";
 import { ScrollDepthTracker } from "@/shared/ui/ScrollDepthTracker";
 import { UtmCapture } from "@/shared/ui/UtmCapture";
@@ -55,6 +56,7 @@ window.dispatchEvent(new Event('ncfg:metrika-ready'));
       ) : null}
       <Header />
       {children}
+      <PublicConsultant />
     </>
   );
 }

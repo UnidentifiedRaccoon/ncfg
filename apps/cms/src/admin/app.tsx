@@ -15,11 +15,20 @@ export default {
         id: string;
         to: string;
         intlLabel: { id: string; defaultMessage: string };
-        permissions: [];
+        permissions: { action: string; subject: null }[];
         Component: () => Promise<{ default: React.ComponentType }>;
       }
     ) => void;
   }) {
+    app.addSettingsLink(
+      { id: "consultant", intlLabel: { id: "consultant.section", defaultMessage: "Консультант" } },
+      {
+        id: "consultant-dialogs", to: "consultant/dialogs",
+        intlLabel: { id: "consultant.dialogs", defaultMessage: "Диалоги" },
+        permissions: [{ action: "api::consultant.dialogs.read", subject: null }],
+        Component: async () => import("./pages/ConsultantDialogsPage"),
+      }
+    );
     app.addSettingsLink(
       {
         id: "diagnostics",

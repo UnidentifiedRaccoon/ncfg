@@ -17,7 +17,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ArrowRight,
-  Award,
   Pause,
   Play,
 } from "lucide-react";
@@ -45,12 +44,6 @@ interface Category {
   };
 }
 
-interface AwardItem {
-  id: number;
-  title: string;
-  year: number | null;
-}
-
 interface Testimonial {
   id: number;
   company: string;
@@ -59,7 +52,7 @@ interface Testimonial {
 }
 
 interface PartnersProps {
-  awards: AwardItem[];
+  documents?: ReactNode;
   clientsCarousel: {
     title: string;
     categories: Category[];
@@ -376,64 +369,7 @@ function TestimonialCard({
   );
 }
 
-function AwardsStrip({ awards }: { awards: AwardItem[] }) {
-  if (!awards || awards.length === 0) return null;
-
-  return (
-    <div className="relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.22] bg-[linear-gradient(to_right,rgba(226,232,240,0.55)_1px,transparent_1px),linear-gradient(to_bottom,rgba(226,232,240,0.55)_1px,transparent_1px)] bg-[size:24px_24px]"
-      />
-      <div className="relative z-10 p-6 md:p-7">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <Award className="h-5 w-5 text-[#3B82F6]" aria-hidden="true" />
-            <h3 className="text-base font-semibold text-[#1E3A5F]">
-              Награды
-            </h3>
-          </div>
-          <div className="text-xs text-[#94A3B8]">Подтверждение качества</div>
-        </div>
-
-        <div
-          className={cn(
-            "mt-4 flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory",
-            "sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:pb-0",
-            "lg:grid-cols-4"
-          )}
-        >
-          {awards.slice(0, 8).map((award) => (
-            <div
-              key={award.id}
-              className={cn(
-                "snap-start min-w-[260px] sm:min-w-0",
-                "rounded-xl border border-[#E2E8F0] bg-white/70 backdrop-blur-sm p-4",
-                "shadow-sm shadow-[#0F172A]/[0.03]"
-              )}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="text-xs font-mono font-semibold text-[#1E3A5F]">
-                    {award.year ?? "—"}
-                  </div>
-                  <div className="mt-1 text-sm font-semibold text-[#1E3A5F] leading-snug line-clamp-2">
-                    {award.title}
-                  </div>
-                </div>
-                <div className="h-9 w-9 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-center shrink-0">
-                  <Award className="h-4 w-4 text-[#58A8E0]" aria-hidden="true" />
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export function Partners({ awards, clientsCarousel, testimonials }: PartnersProps) {
+export function Partners({ clientsCarousel, testimonials, documents }: PartnersProps) {
   const [activeCategory, setActiveCategory] = useState(0);
   const [activeTestimonial, setActiveTestimonial] = useState(0);
   const [testimonialDirection, setTestimonialDirection] = useState<"forward" | "backward">("forward");
@@ -579,9 +515,11 @@ export function Partners({ awards, clientsCarousel, testimonials }: PartnersProp
           />
         </Reveal>
 
-        <Reveal viewport="inset" className="min-w-0 lg:col-span-12">
-          <AwardsStrip awards={awards} />
-        </Reveal>
+        {documents && (
+          <Reveal viewport="inset" className="min-w-0 lg:col-span-12">
+            {documents}
+          </Reveal>
+        )}
       </div>
     </Section>
   );

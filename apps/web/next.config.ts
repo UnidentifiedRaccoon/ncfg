@@ -5,6 +5,10 @@ const isPreview = process.env.DEPLOY_ENV === 'preview';
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  outputFileTracingIncludes: {
+    '/api/website-consultant': ['./features/website-consultant/materials.md'],
+    '/api/experiments/website-consultant': ['./features/website-consultant/materials.md'],
+  },
   skipTrailingSlashRedirect: true,
   async headers() {
     const headers = [

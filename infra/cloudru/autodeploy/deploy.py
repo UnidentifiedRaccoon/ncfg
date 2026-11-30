@@ -283,7 +283,8 @@ def checkout(revision):
     run(['git', '-C', str(git), 'archive', '--format=tar', '--output=' + str(archive), revision], env=GIT_ENV)
     extract_source(archive, source)
     archive.unlink()
-    cms_tree = run(['git', '-C', str(git), 'ls-tree', revision, 'apps/cms', 'docker/cms'], env=GIT_ENV)
+    cms_tree = run(['git', '-C', str(git), 'ls-tree', revision, 'apps/cms', 'docker/cms',
+                    'apps/web/shared/data/consultant-suggestions.json'], env=GIT_ENV)
     return source, hashlib.sha256(cms_tree).hexdigest()
 
 

@@ -4,6 +4,8 @@ export const MIN_NODE_VERSION = [22, 22, 2];
 export const MAX_NODE_MAJOR = 23;
 
 const BLOCKED_INHERITED_ENV = [
+  "CLOUDRU_FOUNDATION_API_KEY",
+  "CONSULTANT_JOURNAL_WRITE_TOKEN",
   "ADMIN_JWT_SECRET", "API_TOKEN_SALT", "APP_KEYS", "JWT_SECRET", "TRANSFER_TOKEN_SALT",
   "NCFG_LOCAL_TOKEN_BOOTSTRAP", "NCFG_LOCAL_READ_API_TOKEN", "NCFG_LOCAL_WRITE_API_TOKEN",
   "NCFG_CLOUDRU_KEY_ID",
@@ -83,18 +85,6 @@ export function withoutProductionCredentials(baseEnvironment) {
     }
   }
   return environment;
-}
-
-export function getNextDevFlags(env) {
-  const bundler = env.NCFG_DEV_BUNDLER?.trim() || "turbopack";
-  if (bundler === "webpack") return ["--webpack"];
-  if (bundler !== "turbopack") {
-    throw new Error("NCFG_DEV_BUNDLER должен быть turbopack или webpack.");
-  }
-
-  const flags = ["--turbopack"];
-  if (env.NCFG_DEV_SOURCE_MAPS?.trim() !== "1") flags.push("--disable-source-maps");
-  return flags;
 }
 
 export function createWebEnvironment(baseEnvironment, {

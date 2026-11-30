@@ -1,0 +1,98 @@
+{
+  "kind": "collectionType",
+  "collectionName": "consultant_suggestion_sets",
+  "info": {
+    "singularName": "consultant-suggestion-set",
+    "pluralName": "consultant-suggestion-sets",
+    "displayName": "Быстрые вопросы",
+    "description": "Вопросы для посетителей на страницах сайта"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "config": {
+    "settings": {
+      "mainField": "title",
+      "bulkable": true,
+      "filterable": true,
+      "searchable": true,
+      "pageSize": 25,
+      "defaultSortBy": "pageKey",
+      "defaultSortOrder": "ASC"
+    },
+    "layouts": {
+      "list": [
+        "title",
+        "pageKey",
+        "question1",
+        "question2",
+        "question3"
+      ]
+    },
+    "metadatas": {
+      "title": {
+        "edit": {
+          "label": "Название"
+        },
+        "list": {
+          "label": "Название"
+        }
+      },
+      "pageKey": {
+        "edit": {
+          "label": "Путь"
+        },
+        "list": {
+          "label": "Путь"
+        }
+      },
+      "question1": {
+        "edit": {
+          "label": "Вопрос 1"
+        },
+        "list": {
+          "label": "Вопрос 1"
+        }
+      },
+      "question2": {
+        "edit": {
+          "label": "Вопрос 2"
+        },
+        "list": {
+          "label": "Вопрос 2"
+        }
+      },
+      "question3": {
+        "edit": {
+          "label": "Вопрос 3"
+        },
+        "list": {
+          "label": "Вопрос 3"
+        }
+      }
+    }
+  },
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "pageKey": {
+      "type": "string",
+      "required": true,
+      "regex": "^(?:/|/about|/companies|/companies/avtorskie-stati-ekspertov-ntsfg|/companies/financial-games|/companies/finansovaya-diagnostika|/companies/finansovye-ekskursii|/companies/informatsionnye-broshyury-i-prezentatsii|/companies/kompleksnaya-programma|/companies/lektsii-i-vystupleniya-ekspertov-ntsfg-na-publichnyh-meropriyatiyah|/companies/marafony-i-chellendzhi-dlya-razvitiya-navykov|/companies/obuchenie-detey-sotrudnikov|/companies/organizatsiya-i-moderatsiya-massovyh-meropriyatiy-po-razvitiyu-finansovoy-gramotnosti-i-kultury|/companies/razrabotka-kursov-po-finansovomu-blagopoluchiyu|/companies/season-offer|/companies/tsikl-vebinarov-i-treningov|/history|/individuals|/portfolio|/rekomendacii|default)$"
+    },
+    "question1": {
+      "type": "string",
+      "required": true
+    },
+    "question2": {
+      "type": "string",
+      "required": true
+    },
+    "question3": {
+      "type": "string",
+      "required": true
+    }
+  }
+}

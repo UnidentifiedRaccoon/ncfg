@@ -24,13 +24,12 @@ import {
   createWebEnvironment,
   decideDependencyAction,
   dependencyFingerprint,
-  getNextDevFlags,
   isSupportedNodeVersion,
   isSupportedNpmVersion,
   redactSecrets,
   withoutProductionCredentials,
 } from "./dev-lib.mjs";
-import { loadDevelopmentReadToken } from "./cloudru-secrets.mjs";
+import { loadConsultantKey, loadDevelopmentReadToken } from "./cloudru-secrets.mjs";
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(SCRIPT_DIR, "..");
@@ -783,20 +782,20 @@ async function prepareProductionWeb() {
   return token;
 }
 
-async function startWeb({ source, readToken, writeToken = null, strapiUrl }) {
-  const flags = getNextDevFlags(process.env);
-  const args = [NEXT_CLI, "dev", "--hostname", "127.0.0.1", ...flags];
-  log(`Next.js dev: ${flags.join(" ")}`);
+async function startWeb({ source, readToken, writeToken = null, strapiUrl, consultantKey }) {
+  const args = [NEXT_CLI, "dev", "--hostname", "127.0.0.1", "--webpack"];
+  log("Next.js dev: --webpack");
   const environment = createWebEnvironment(process.env, {
     source,
     readToken,
     writeToken,
     strapiUrl,
   });
+  if (consultantKey) environment.CLOUDRU_FOUNDATION_API_KEY = consultantKey;
   spawnManaged("web", process.execPath, args, {
     cwd: WEB_DIR,
     env: environment,
-    secrets: [readToken, writeToken],
+    secrets: [readToken, writeToken, consultantKey],
   });
   await waitFor("Next.js health", checkWebHealth, 90_000);
   await waitFor(
@@ -821,10 +820,13 @@ async function startCms({ localTokens = null } = {}) {
   await waitFor("Local Strapi", checkCmsHealth, 180_000);
 }
 
-async function runWebProfile() {
+async function runWebProfile(withConsultant) {
   await assertPortFree(3000, "Next.js");
   const token = await prepareProductionWeb();
-  await startWeb({ source: "prod", readToken: token, strapiUrl: PROD_STRAPI_URL });
+  const consultantKey = withConsultant
+    ? await loadConsultantKey({ environment: process.env, platform: process.platform, runCapture })
+    : process.env.CLOUDRU_FOUNDATION_API_KEY?.trim();
+  await startWeb({ source: "prod", readToken: token, strapiUrl: PROD_STRAPI_URL, consultantKey });
   await updateSession("ready");
   log("READY: http://localhost:3000 — production Strapi read-only; writes/outbound disabled.");
 }
@@ -847,7 +849,7 @@ async function runCmsProfile() {
   log("READY: http://localhost:1337/admin — локальный Strapi; PostgreSQL и MinIO готовы.");
 }
 
-async function runFullProfile() {
+async function runFullProfile(withConsultant = false) {
   await Promise.all([
     assertPortFree(3000, "Next.js"),
     assertPortFree(1337, "Strapi"),
@@ -867,6 +869,7 @@ async function runFullProfile() {
     readToken: localTokens.read,
     writeToken: localTokens.write,
     strapiUrl: CMS_URL,
+    consultantKey: withConsultant ? await loadConsultantKey({ environment: process.env, platform: process.platform, runCapture }) : undefined,
   });
   await updateSession("ready");
   log("READY: полностью локальный стек; local Strapi writes включены, outbound disabled.");
@@ -1027,9 +1030,9 @@ async function main() {
 
   installSignalHandlers();
   await acquireSession(command);
-  if (command === "web") await runWebProfile();
+  if (command === "web") await runWebProfile(process.argv.includes("--consultant"));
   if (command === "cms") await runCmsProfile();
-  if (command === "full") await runFullProfile();
+  if (command === "full") await runFullProfile(process.argv.includes("--consultant"));
 }
 
 main().catch(async (error) => {

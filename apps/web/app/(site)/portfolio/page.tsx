@@ -70,33 +70,7 @@ export default async function PortfolioPage() {
           />
         </HeroMotionScene>
       </main>
-      <Footer
-        data={{
-          organization: {
-            fullName: siteSetting.organizationFullName,
-            shortName: siteSetting.organizationShortName,
-          },
-          contacts: {
-            phone: siteSetting.contactsPhone,
-            email: siteSetting.contactsEmail,
-          },
-          social: siteSetting.socialLinks.map((l) => ({ label: l.label, href: l.href })),
-          legalLinks: siteSetting.legalLinks.map((l) => ({ label: l.label, href: l.href })),
-          legalDocuments: {
-            title: siteSetting.legalDocumentsTitle ?? "Юридические документы",
-            items: siteSetting.legalDocuments.map((d) => ({
-              label: d.label,
-              href: d.href,
-              type: d.type,
-            })),
-          },
-          copyright: {
-            years: siteSetting.copyrightYears ?? "",
-            text: siteSetting.copyrightText ?? "",
-            notice: siteSetting.copyrightNotice ?? "",
-          },
-        }}
-      />
+      <Footer settings={siteSetting} />
     </>
   );
 }

@@ -142,3 +142,24 @@ test("accepts real API snake_case project identity and rejects conflicting alias
     await assert.rejects(() => client.readCloudruSecret(settings, {fetchImpl:transport({...snake,secret})}), /Cloud.ru/);
   }
 });
+
+test("consultant reads the pinned consultant secret with the development reader", async () => {
+  const environment = {
+    NCFG_CLOUDRU_KEY_ID: settings.credentials.keyId,
+    NCFG_CLOUDRU_KEY_SECRET: settings.credentials.secret,
+    NCFG_CLOUDRU_PROJECT_ID: settings.projectId,
+  };
+  for (const payload of [{ CLOUDRU_FOUNDATION_API_KEY: "model-fixture" }, { STRAPI_PROD_API_TOKEN: "wrong-fixture" }]) {
+    const fetchImpl = async (url, options) => {
+      if (options.method === "POST") return transport()(url, options);
+      assert.equal(String(url), "https://secretmanager.api.cloud.ru/v2/version/ncfg/website-consultant?projectId=project-fixture&version=1");
+      return Response.json({
+        ...fixture, secret: { ...fixture.secret, path: "ncfg/website-consultant" },
+        payload: Buffer.from(JSON.stringify(payload)).toString("base64"),
+      });
+    };
+    const key = client.loadConsultantKey({ environment, fetchImpl });
+    if (payload.CLOUDRU_FOUNDATION_API_KEY) assert.equal(await key, "model-fixture");
+    else await assert.rejects(key, /consultant secret must contain only/);
+  }
+});

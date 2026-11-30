@@ -98,13 +98,13 @@ export function getResolvedStrapiConfigOrThrow(): ResolvedStrapiConfig {
   return { source, url, token, urlEnv, tokenEnv };
 }
 
-export function getResolvedStrapiWriteConfigOrThrow(): ResolvedStrapiConfig {
+export function getResolvedStrapiWriteConfigOrThrow(serviceToken?: string): ResolvedStrapiConfig {
   const source = getStrapiSourceOrThrow();
   const { urlEnv, writeTokenEnv } = STRAPI_SOURCE_CONFIG[source];
   const effectiveWriteTokenEnv = writeTokenEnv || 'STRAPI_WRITE_API_TOKEN';
 
   const url = trimEnv(urlEnv);
-  const token = normalizeToken(trimEnv(effectiveWriteTokenEnv));
+  const token = normalizeToken(serviceToken ?? trimEnv(effectiveWriteTokenEnv));
 
   if (!url || !token) {
     const missingVars: string[] = [];

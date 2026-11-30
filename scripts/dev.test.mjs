@@ -7,7 +7,6 @@ import {
   createWebEnvironment,
   decideDependencyAction,
   dependencyFingerprint,
-  getNextDevFlags,
   isSupportedNodeVersion,
   isSupportedNpmVersion,
   redactSecrets,
@@ -63,20 +62,6 @@ test("dependency fingerprint covers package metadata and lockfile", () => {
   assert.equal(dependencyFingerprint("package", "lock"), dependencyFingerprint("package", "lock"));
   assert.notEqual(dependencyFingerprint("package", "lock"), dependencyFingerprint("package2", "lock"));
   assert.notEqual(dependencyFingerprint("package", "lock"), dependencyFingerprint("package", "lock2"));
-});
-
-test("Turbopack disables Node source maps by default and allows debugging with them enabled", () => {
-  assert.deepEqual(getNextDevFlags({}), ["--turbopack", "--disable-source-maps"]);
-  assert.deepEqual(getNextDevFlags({ NCFG_DEV_BUNDLER: "turbopack", NCFG_DEV_SOURCE_MAPS: "0" }), [
-    "--turbopack", "--disable-source-maps",
-  ]);
-  assert.deepEqual(getNextDevFlags({ NCFG_DEV_SOURCE_MAPS: "1" }), ["--turbopack"]);
-});
-
-test("Webpack keeps its own source map defaults and unknown bundlers are rejected", () => {
-  assert.deepEqual(getNextDevFlags({ NCFG_DEV_BUNDLER: "webpack" }), ["--webpack"]);
-  assert.deepEqual(getNextDevFlags({ NCFG_DEV_BUNDLER: "webpack", NCFG_DEV_SOURCE_MAPS: "1" }), ["--webpack"]);
-  assert.throws(() => getNextDevFlags({ NCFG_DEV_BUNDLER: "unknown" }), /NCFG_DEV_BUNDLER/);
 });
 
 test("production web environment is read-only and strips external-effect credentials", () => {
@@ -181,6 +166,7 @@ test("all development children discard inherited production secrets", () => {
     TRANSFER_TOKEN_SALT: "production-transfer", DATABASE_PASSWORD: "production-db",
     DATABASE_URL: "postgres://production", AWS_SECRET_ACCESS_KEY: "production-s3",
     STRAPI_PROD_WRITE_API_TOKEN: "production-write", STRAPI_PROD_API_TOKEN: "production-read",
+    CONSULTANT_JOURNAL_WRITE_TOKEN: "production-journal",
     POSTBOX_API_KEY_SECRET: "production-mail", GETCOURSE_API_KEY: "production-crm",
     BITRIX24_WEBHOOK_URL: "production-webhook", NCFG_CLOUDRU_KEY_SECRET: "production-bootstrap",
   };
