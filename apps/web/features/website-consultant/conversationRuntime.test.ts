@@ -21,7 +21,7 @@ function run(messages: ThreadMessage[], signal: AbortSignal, journal: boolean, s
   });
 }
 
-test("each click or typed submission supplies its own origin, id and recording notice", async t => {
+test("each click or typed submission supplies its origin, id and current journal setting", async t => {
   const calls: { url: string; data: Record<string, unknown> }[] = [];
   t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
     calls.push({ url, data: JSON.parse(String(init.body)) });
@@ -37,9 +37,9 @@ test("each click or typed submission supplies its own origin, id and recording n
   assert.equal(first.conversationId, second.conversationId);
   assert.notEqual(first.conversationId, third.conversationId);
   assert.notEqual(first.turnId, second.turnId);
-  assert.deepEqual(calls[0], { url: "/api/website-consultant", data: { question, history: [], pagePath, ...first, journalNoticeVersion: 1 } });
+  assert.deepEqual(calls[0], { url: "/api/website-consultant", data: { question, history: [], pagePath, ...first, journalEnabled: true } });
   assert.deepEqual(calls[1], { url: "/api/website-consultant", data: { question, history: [], pagePath, ...second } });
-  assert.deepEqual(calls[2], { url: "/api/experiments/website-consultant", data: { question, history: [], pagePath, ...third, journalNoticeVersion: 1 } });
+  assert.deepEqual(calls[2], { url: "/api/experiments/website-consultant", data: { question, history: [], pagePath, ...third, journalEnabled: true } });
 });
 
 test("cancelled response is discarded even when the mock transport finishes", async t => {

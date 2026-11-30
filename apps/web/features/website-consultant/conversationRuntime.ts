@@ -99,7 +99,7 @@ export function consultantAdapter(pagePath: string, scope: ConsultantScope = "ex
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ question, history, pagePath, conversationId, turnId, inputMode, position, surface,
-            journalNoticeVersion: journalEnabled ? 1 : undefined }),
+            journalEnabled: journalEnabled || undefined }),
           signal: abortSignal,
         });
         const result: unknown = await response.json();
